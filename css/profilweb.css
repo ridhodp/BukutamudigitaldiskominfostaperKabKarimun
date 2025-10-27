@@ -466,7 +466,7 @@ footer::after {
 /* Responsive design */
 @media (max-width: 768px) {
     .hero-section {
-        padding: 100px 0;
+        padding: 80px 0;
         text-align: center;
         min-height: auto;
     }
@@ -477,11 +477,15 @@ footer::after {
 
     .navbar-brand {
         margin-left: 0;
-        margin-right: 20px;
+        margin-right: 10px;
     }
 
     .navbar-brand img {
-        height: 40px;
+        height: 35px;
+    }
+
+    .navbar-brand span {
+        font-size: 14px;
     }
 
     .card-custom {
@@ -503,15 +507,15 @@ footer::after {
     }
 
     section {
-        padding: 60px 0;
+        padding: 40px 0;
     }
 
     .display-3 {
-        font-size: 2.5rem;
+        font-size: 2rem;
     }
 
     .display-5 {
-        font-size: 2rem;
+        font-size: 1.5rem;
     }
 
     .social-links {
@@ -519,23 +523,44 @@ footer::after {
     }
 
     .social-links a {
-        margin: 0 10px;
+        margin: 0 8px;
+        font-size: 24px;
     }
 
     .footer-link {
         font-size: 0.9rem;
-    }
-}
-
-@media (max-width: 576px) {
-    .hero-section {
-        padding: 80px 0;
     }
 
     .hero-buttons .btn {
         display: block;
         width: 100%;
         margin-bottom: 10px;
+    }
+
+    .hero-buttons .btn:last-child {
+        margin-bottom: 0;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .gallery-card .card-img-wrapper {
+        height: 180px;
+    }
+}
+
+@media (max-width: 576px) {
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-buttons .btn {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+        font-size: 14px;
+        padding: 10px 20px;
     }
 
     .hero-buttons .btn:last-child {
@@ -555,6 +580,43 @@ footer::after {
 
     .gallery-card {
         margin-bottom: 20px;
+    }
+
+    .navbar-brand span {
+        font-size: 12px;
+    }
+
+    .navbar-brand img {
+        height: 30px;
+    }
+
+    .display-3 {
+        font-size: 1.8rem;
+    }
+
+    .display-5 {
+        font-size: 1.3rem;
+    }
+
+    .lead {
+        font-size: 1rem;
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+    }
+
+    .card-text {
+        font-size: 0.9rem;
+    }
+
+    .footer-logo img {
+        max-width: 60px;
+    }
+
+    .social-links a {
+        font-size: 20px;
+        margin: 0 5px;
     }
 }
 
