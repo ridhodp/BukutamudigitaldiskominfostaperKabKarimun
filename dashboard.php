@@ -84,8 +84,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-1">
         <div class="container-fluid d-flex justify-content-between px-3">
             <a class="navbar-brand fw-bold d-flex align-items-center" href="#" style="margin-left: 20px;">
-                <img src="img/diskominfotbk.jpg" alt="Logo Staper" style="height: 40px; margin-right: 15px;">
-                Buku Tamu Diskominfo Kabupaten Karimun
+                <div class="d-flex flex-column align-items-center">
+                    <img src="img/diskominfotbk.jpg" alt="Logo Staper" style="height: 40px; margin-bottom: 5px;">
+                    <button class="btn btn-link text-white d-md-none p-0" type="button" onclick="toggleSidebar()" style="font-size: 12px;">
+                        <i class="fas fa-bars me-1"></i>Menu
+                    </button>
+                </div>
+                <span class="ms-3">Buku Tamu Diskominfo Kabupaten Karimun</span>
             </a>
             <div class="d-flex align-items-center ms-auto me-3">
                 <div class="search-container me-4">
@@ -108,9 +113,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     </nav>
 
     <div class="container-fluid p-0">
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
         <div class="row g-0">
             <!-- Sidebar -->
-            <nav class="col-md-2 d-none d-md-block sidebar p-3">
+            <nav id="sidebar" class="col-md-2 d-none d-md-block sidebar p-3">
                 <div class="user-info text-center mb-4 position-relative">
                     <div class="position-relative d-inline-block">
                         <?php if (isset($_SESSION['foto_profil']) && !empty($_SESSION['foto_profil'])): ?>
@@ -269,6 +275,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Reset active nav link to dashboard
             document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
             document.querySelector('a[href="dashboard.php"]').classList.add('active');
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const isHidden = sidebar.classList.contains('d-none');
+
+            if (window.innerWidth <= 767.98) {
+                // Mobile behavior
+                if (isHidden) {
+                    sidebar.classList.remove('d-none');
+                    sidebar.classList.add('d-block', 'show');
+                    overlay.classList.add('show');
+                } else {
+                    sidebar.classList.remove('d-block', 'show');
+                    sidebar.classList.add('d-none');
+                    overlay.classList.remove('show');
+                }
+            } else {
+                // Desktop behavior
+                if (isHidden) {
+                    sidebar.classList.remove('d-none');
+                    sidebar.classList.add('d-block');
+                } else {
+                    sidebar.classList.remove('d-block');
+                    sidebar.classList.add('d-none');
+                }
+            }
         }
     </script>
 </body>
