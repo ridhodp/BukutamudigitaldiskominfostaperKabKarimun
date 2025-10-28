@@ -228,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <div class="col-md-6 mb-4">
                             <div class="card-custom">
                                 <h5 class="fw-bold">DATA INSTANSI</h5>
-                                <i class="fas fa-building card-icon"></i>
+                                <i class="fas fa-briefcase card-icon"></i>
                                 <div class="card-number"><?php echo $jumlah_instansi; ?></div>
                             </div>
                         </div>
