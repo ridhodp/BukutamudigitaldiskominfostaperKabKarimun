@@ -51,6 +51,7 @@ Aplikasi Buku Tamu Digital yang dibuat untuk Diskominfo Kabupaten Karimun. Siste
   - DataTables 1.13.4
   - Font Awesome 6.0.0
 - **PDF Generation**: DomPDF (via Composer)
+- **Environment Management**: vlucas/phpdotenv
 - **Server**: Apache/XAMPP
 
 ## Struktur Database
@@ -62,10 +63,7 @@ Aplikasi Buku Tamu Digital yang dibuat untuk Diskominfo Kabupaten Karimun. Siste
 - `alamat` (VARCHAR 50) - digunakan untuk nomor HP/WA
 - `instansi` (VARCHAR 50)
 - `tujuan` (VARCHAR 100)
-- `perihal` (VARCHAR 50)
 - `bidang` (VARCHAR 100) - bidang tujuan kunjungan
-- `bukti` (VARCHAR 100) - path file bukti (opsional)
-- `foto_profil` (VARCHAR 100) - path file foto profil (opsional)
 
 ### Tabel `user`
 - `username` (VARCHAR 25, Primary Key)
@@ -76,12 +74,6 @@ Aplikasi Buku Tamu Digital yang dibuat untuk Diskominfo Kabupaten Karimun. Siste
 - `ket` (VARCHAR 50) - keterangan posisi/jabatan
 - `last_activity` (TIMESTAMP) - waktu aktivitas terakhir
 - `foto_profil` (VARCHAR 100) - path file foto profil
-
-### Tabel `tb_instansi`
-- `no` (INT 5, Primary Key, Auto Increment)
-- `tanggal` (DATE)
-- `nama` (VARCHAR 50)
-- `alamat` (VARCHAR 50)
 
 ## Instalasi dan Setup
 
@@ -104,11 +96,14 @@ Aplikasi Buku Tamu Digital yang dibuat untuk Diskominfo Kabupaten Karimun. Siste
    - Import file `db/bukutamu.sql` ke database yang baru dibuat
 
 3. **Konfigurasi Koneksi Database**
-   - Edit file `config/koneksi.php`
-   - Sesuaikan parameter koneksi database:
-     ```php
-     $koneksi = mysqli_connect("localhost","root","","bukutamu");
-     ```
+    - Edit file `.env` untuk mengatur variabel environment:
+      ```
+      DB_HOST=localhost
+      DB_USER=root
+      DB_PASS=
+      DB_NAME=bukutamu
+      ```
+    - File `config/koneksi.php` akan otomatis menggunakan konfigurasi dari `.env`
 
 4. **Install Dependencies**
    ```bash
@@ -151,6 +146,7 @@ bukutamudigitaldiskominfo/
 │   ├── dokumentasidiskominfo5.jpeg  # Dokumentasi kegiatan 5
 │   └── dokumentasidiskominfo6.jpeg  # Dokumentasi kegiatan 6
 ├── uploads/                 # Folder untuk upload foto profil
+├── .env                     # Environment variables
 ├── composer.json            # Dependency management
 ├── composer.lock            # Lock file composer
 ├── README.md                # Dokumentasi project
@@ -206,7 +202,7 @@ bukutamudigitaldiskominfo/
 
 ## Developer
 
-Dibuat oleh mahasiswa praktek magang untuk Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun
+Dibuat oleh M.ridho Naufal D.P - 2200018201 mahasiswa praktek magang universitas ahmad dahlan untuk Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun
 
 ## Lisensi
 
@@ -216,8 +212,7 @@ Internal use only - Dinas Komunikasi Informatika Statistik dan Persandian Kabupa
 
 **Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun**
 
-- **Telepon**: +628 123 456 789
-- **Email**: diskominfostaperkarimun@gmail.com
+- **Email**: diskominfostaper@karimunkab.go.id
 - **Website**: https://diskominfostaper.karimunkab.go.id
 - **Alamat**: Jl. Jend. Sudirman, Poros RT 004 RW 001, Kelurahan Darussaalam, Kecamatan Meral Barat, Kabupaten Karimun, Provinsi Kepulauan Riau
 - **Media Sosial**:
