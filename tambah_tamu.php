@@ -36,14 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     // Insert data
-    $query = "INSERT INTO tb_tamu (tanggal, nama, alamat, instansi, tujuan, bidang, perihal) VALUES ('$tanggal', '$nama', '$alamat', '$instansi', '$tujuan', '$bidang', '')";
+    $query = "INSERT INTO tb_tamu (tanggal, nama, alamat, instansi, tujuan, bidang) VALUES ('$tanggal', '$nama', '$alamat', '$instansi', '$tujuan', '$bidang')";
     if (mysqli_query($koneksi, $query)) {
-        // Check if instansi already exists, if not, add it
-        $check_instansi = mysqli_query($koneksi, "SELECT * FROM tb_instansi WHERE nama = '$nama' AND alamat = '$alamat'");
-        if (mysqli_num_rows($check_instansi) == 0) {
-            $insert_instansi = "INSERT INTO tb_instansi (tanggal, nama, alamat) VALUES ('$tanggal', '$nama', '$alamat')";
-            mysqli_query($koneksi, $insert_instansi);
-        }
         header("Location: data_tamu.php?success=1");
         exit();
     } else {
