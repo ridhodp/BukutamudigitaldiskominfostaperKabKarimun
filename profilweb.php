@@ -316,8 +316,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                                 <h5 class="card-title mb-0 fw-bold">Kontak</h5>
                             </div>
                             <p class="card-text mb-0">
-                                <strong>Telepon:</strong> +628 123 456 789<br>
-                                <strong>Email:</strong> diskominfostaperkarimun@gmail.com<br>
+                                <strong>Email:</strong> diskominfostaper@karimunkab.go.id<br>
                                 <strong>Website Informasi:</strong> <a href="https://diskominfostaper.karimunkab.go.id" target="_blank" class="text-decoration-none">diskominfostaper.karimunkab.go.id</a>
                             </p>
                         </div>
