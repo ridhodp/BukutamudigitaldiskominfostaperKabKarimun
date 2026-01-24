@@ -478,6 +478,7 @@ footer::after {
     .navbar-brand {
         margin-left: 0;
         margin-right: 10px;
+        font-size: 14px;
     }
 
     .navbar-brand img {
@@ -486,6 +487,16 @@ footer::after {
 
     .navbar-brand span {
         font-size: 14px;
+    }
+
+    .navbar-nav {
+        padding: 15px 0;
+        text-align: center;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 10px 15px;
+        margin: 5px 0;
     }
 
     .card-custom {
@@ -548,6 +559,33 @@ footer::after {
     .gallery-card .card-img-wrapper {
         height: 180px;
     }
+
+    /* Layanan section responsive */
+    .card h5.card-title {
+        font-size: 1rem;
+    }
+
+    .card .list-unstyled li {
+        font-size: 0.9rem;
+    }
+
+    /* Kontak section responsive */
+    .col-md-6 .card {
+        margin-bottom: 15px;
+    }
+
+    /* Footer responsive */
+    footer .row > div {
+        margin-bottom: 20px;
+    }
+
+    footer h5 {
+        font-size: 1.1rem;
+    }
+
+    footer p {
+        font-size: 0.9rem;
+    }
 }
 
 @media (max-width: 576px) {
@@ -582,32 +620,45 @@ footer::after {
         margin-bottom: 20px;
     }
 
-    .navbar-brand span {
-        font-size: 12px;
+    .navbar {
+        padding: 10px 0;
+    }
+
+    .navbar-brand {
+        font-size: 11px;
+        max-width: 250px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .navbar-brand img {
         height: 30px;
     }
 
+    .navbar-toggler {
+        padding: 5px 10px;
+        font-size: 14px;
+    }
+
     .display-3 {
-        font-size: 1.8rem;
+        font-size: 1.5rem;
     }
 
     .display-5 {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
     }
 
     .lead {
-        font-size: 1rem;
+        font-size: 0.95rem;
     }
 
     .card-title {
-        font-size: 1.1rem;
+        font-size: 1rem;
     }
 
     .card-text {
-        font-size: 0.9rem;
+        font-size: 0.85rem;
     }
 
     .footer-logo img {
@@ -617,6 +668,39 @@ footer::after {
     .social-links a {
         font-size: 20px;
         margin: 0 5px;
+    }
+
+    /* Layanan cards mobile */
+    .card .fa-3x {
+        font-size: 2rem !important;
+    }
+
+    .card .list-unstyled li {
+        font-size: 0.8rem;
+        padding: 3px 0;
+    }
+
+    /* Profil section mobile */
+    #profil .card {
+        margin-bottom: 15px;
+    }
+
+    #profil .card-body {
+        padding: 1rem;
+    }
+
+    /* Back to top button mobile */
+    .back-to-top {
+        bottom: 20px;
+        right: 20px;
+        width: 40px;
+        height: 40px;
+    }
+
+    /* Container padding */
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
     }
 }
 
