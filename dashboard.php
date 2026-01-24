@@ -102,9 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <i class="fas fa-user-circle fa-lg"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="profilweb.php"><i class="fas fa-globe me-2"></i>Kembali Ke Halaman Profil WEB</a></li>
-                        <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
                     </ul>
                 </div>
@@ -150,9 +148,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </li>
                     <li class="nav-item mb-2">
                         <a class="nav-link" href="data_user.php"><i class="fas fa-user me-2"></i>Data User Admin</a>
-                    </li>
-                    <li class="nav-item mb-2">
-                        <a class="nav-link" href="kelola_menu.php"><i class="fas fa-bars me-2"></i>Kelola Menu Website</a>
                     </li>
                 </ul>
             </nav>

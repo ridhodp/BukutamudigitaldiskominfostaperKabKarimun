@@ -1,8 +1,27 @@
 <?php
 include 'config/koneksi.php';
+include 'config/functions_konten.php';
+
 $query_tamu = mysqli_query($koneksi, "SELECT COUNT(*) as jumlah_tamu FROM tb_tamu");
 $data_tamu = mysqli_fetch_assoc($query_tamu);
 $jumlah_tamu = $data_tamu['jumlah_tamu'];
+
+// Ambil konten dari database
+$konten_beranda = getKontenArray($koneksi, 'beranda');
+$konten_profil = getKontenArray($koneksi, 'profil');
+$konten_layanan = getKontenArray($koneksi, 'layanan');
+$konten_galeri = getKontenArray($koneksi, 'galeri');
+$konten_kontak = getKontenArray($koneksi, 'kontak');
+
+// Ambil logo dari database
+$logo_path = 'img/diskominfotbk.jpg'; // default
+$query_logo = mysqli_query($koneksi, "SELECT konten FROM tb_konten_website WHERE section = 'general' AND field = 'logo'");
+if ($query_logo && mysqli_num_rows($query_logo) > 0) {
+    $logo_data = mysqli_fetch_assoc($query_logo);
+    if (!empty($logo_data['konten']) && file_exists($logo_data['konten'])) {
+        $logo_path = $logo_data['konten'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -10,7 +29,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Diskominfostaper Kabupaten Karimun</title>
-    <link rel="icon" href="img/diskominfotbk.jpg">
+    <link rel="icon" href="<?php echo htmlspecialchars($logo_path); ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="css/profilweb.css" rel="stylesheet">
@@ -21,7 +40,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand" href="#">
-                <img src="img/diskominfotbk.jpg" alt="Logo Staper">
+                <img src="<?php echo htmlspecialchars($logo_path); ?>" alt="Logo Staper">
                 Diskominfostaper Kabupaten Karimun
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -30,10 +49,30 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <?php
-                    // Ambil menu dari database yang aktif saja, urutkan berdasarkan urutan
-                    $query_menu = mysqli_query($koneksi, "SELECT * FROM tb_menu WHERE status = 'aktif' ORDER BY urutan ASC");
-                    while ($menu = mysqli_fetch_assoc($query_menu)) {
-                        echo '<li class="nav-item"><a class="nav-link" href="' . htmlspecialchars($menu['link']) . '">' . htmlspecialchars($menu['nama_menu']) . '</a></li>';
+                    // Cek apakah tabel tb_menu ada
+                    $table_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_menu'");
+                    if (mysqli_num_rows($table_exists) > 0) {
+                        // Ambil menu dari database yang aktif saja, urutkan berdasarkan urutan
+                        $query_menu = mysqli_query($koneksi, "SELECT * FROM tb_menu WHERE status = 'aktif' ORDER BY urutan ASC");
+                        if ($query_menu) {
+                            while ($menu = mysqli_fetch_assoc($query_menu)) {
+                                echo '<li class="nav-item"><a class="nav-link" href="' . htmlspecialchars($menu['link']) . '">' . htmlspecialchars($menu['nama_menu']) . '</a></li>';
+                            }
+                        } else {
+                            // Fallback menu default jika query gagal
+                            echo '<li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>';
+                            echo '<li class="nav-item"><a class="nav-link" href="#profil">Profil</a></li>';
+                            echo '<li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>';
+                            echo '<li class="nav-item"><a class="nav-link" href="#galery">Galeri</a></li>';
+                            echo '<li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>';
+                        }
+                    } else {
+                        // Fallback menu default jika tabel belum ada
+                        echo '<li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="#profil">Profil</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="#galery">Galeri</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>';
                     }
                     ?>
                 </ul>
@@ -45,12 +84,12 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <section id="beranda" class="hero-section">
         <div class="container text-center">
             <div class="hero-content">
-                <h1 class="display-3 fw-bold mb-4 text-white animate-fade-in">Selamat Datang di Diskominfostaper Kabupaten Karimun</h1>
-                <p class="lead mb-4 text-white-50 fs-4 animate-fade-in-delay">Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun</p>
-                <p class="mb-5 fs-5 text-white animate-fade-in-delay-2">Menyediakan layanan komunikasi, informatika, statistik, dan persandian untuk mendukung pembangunan daerah dan pelayanan masyarakat</p>
+                <h1 class="display-3 fw-bold mb-4 text-white animate-fade-in"><?php echo htmlspecialchars($konten_beranda['judul_utama'] ?? 'Selamat Datang di Diskominfostaper Kabupaten Karimun'); ?></h1>
+                <p class="lead mb-4 text-white-50 fs-4 animate-fade-in-delay"><?php echo htmlspecialchars($konten_beranda['deskripsi_utama'] ?? 'Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun'); ?></p>
+                <p class="mb-5 fs-5 text-white animate-fade-in-delay-2"><?php echo htmlspecialchars($konten_beranda['deskripsi_lengkap'] ?? 'Menyediakan layanan komunikasi, informatika, statistik, dan persandian untuk mendukung pembangunan daerah dan pelayanan masyarakat'); ?></p>
                 <div class="hero-buttons animate-fade-in-delay-3">
-                    <a href="#layanan" class="btn btn-light btn-lg me-3">Lihat Layanan</a>
-                    <a href="#kontak" class="btn btn-outline-light btn-lg">Hubungi Kami</a>
+                    <a href="<?php echo htmlspecialchars($konten_beranda['tombol_1_link'] ?? '#layanan'); ?>" class="btn btn-light btn-lg me-3"><?php echo htmlspecialchars($konten_beranda['tombol_1_text'] ?? 'Lihat Layanan'); ?></a>
+                    <a href="<?php echo htmlspecialchars($konten_beranda['tombol_2_link'] ?? '#kontak'); ?>" class="btn btn-outline-light btn-lg"><?php echo htmlspecialchars($konten_beranda['tombol_2_text'] ?? 'Hubungi Kami'); ?></a>
                 </div>
             </div>
         </div>
@@ -61,8 +100,8 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
         <div class="container">
             <div class="row">
                 <div class="col-lg-8 mx-auto text-center">
-                    <h2 class="mb-4 text-white">Profil Dinas Komunikasi Informatika Statistik dan Persandian</h2>
-                    <p class="lead text-white">Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun adalah instansi pemerintah yang bertugas dalam bidang komunikasi, informatika, statistik, dan persandian untuk mendukung pembangunan daerah.</p>
+                    <h2 class="mb-4 text-white"><?php echo htmlspecialchars($konten_profil['judul_section'] ?? 'Profil Dinas Komunikasi Informatika Statistik dan Persandian'); ?></h2>
+                    <p class="lead text-white"><?php echo htmlspecialchars($konten_profil['deskripsi_section'] ?? 'Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun adalah instansi pemerintah yang bertugas dalam bidang komunikasi, informatika, statistik, dan persandian untuk mendukung pembangunan daerah.'); ?></p>
                 </div>
             </div>
             <div class="row mt-5">
@@ -70,8 +109,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                     <div class="card h-100">
                         <div class="card-body">
                             <h5 class="card-title"><i class="fas fa-building text-primary me-2"></i>Tentang Kami</h5>
-                            <p>Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun merupakan unsur pelaksana otonomi daerah yang membantu Bupati dalam melaksanakan urusan pemerintahan daerah di bidang komunikasi dan informatika.</p>
-                            <p>Kami berkomitmen untuk memberikan pelayanan prima dalam pengelolaan informasi, komunikasi, statistik, dan keamanan data untuk masyarakat Kabupaten Karimun.</p>
+                            <p><?php echo nl2br(htmlspecialchars($konten_profil['tentang_kami'] ?? 'Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun merupakan unsur pelaksana otonomi daerah yang membantu Bupati dalam melaksanakan urusan pemerintahan daerah di bidang komunikasi dan informatika. Kami berkomitmen untuk memberikan pelayanan prima dalam pengelolaan informasi, komunikasi, statistik, dan keamanan data untuk masyarakat Kabupaten Karimun.')); ?></p>
                         </div>
                     </div>
                 </div>
@@ -79,8 +117,8 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                     <div class="card h-100">
                         <div class="card-body">
                             <h5 class="card-title"><i class="fas fa-users text-success me-2"></i>Visi & Misi</h5>
-                            <p><strong>Visi:</strong> Terwujudnya tata kelola komunikasi, informatika, statistik, dan persandian yang handal untuk mendukung pembangunan daerah yang berkualitas.</p>
-                            <p><strong>Misi:</strong> Memberikan layanan komunikasi, informatika, statistik, dan persandian yang profesional, inovatif, dan terpercaya untuk kemajuan Kabupaten Karimun.</p>
+                            <p><strong>Visi:</strong> <?php echo htmlspecialchars($konten_profil['visi'] ?? 'Terwujudnya tata kelola komunikasi, informatika, statistik, dan persandian yang handal untuk mendukung pembangunan daerah yang berkualitas.'); ?></p>
+                            <p><strong>Misi:</strong> <?php echo htmlspecialchars($konten_profil['misi'] ?? 'Memberikan layanan komunikasi, informatika, statistik, dan persandian yang profesional, inovatif, dan terpercaya untuk kemajuan Kabupaten Karimun.'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -91,20 +129,23 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                         <div class="card-body">
                             <h5 class="card-title"><i class="fas fa-tasks text-info me-2"></i>Fungsi Utama</h5>
                             <div class="row">
+                                <?php
+                                $fungsi_utama = $konten_profil['fungsi_utama'] ?? 'Penyusunan kebijakan teknis komunikasi dan informatika|Pengelolaan sistem informasi pemerintah daerah|Penyediaan data dan informasi statistik|Pengamanan informasi dan persandian|Pengembangan infrastruktur TIK|Layanan komunikasi publik|Koordinasi kegiatan antar perangkat daerah|Pembinaan dan pengawasan teknis';
+                                $fungsi_array = explode('|', $fungsi_utama);
+                                $mid = ceil(count($fungsi_array) / 2);
+                                ?>
                                 <div class="col-md-6">
                                     <ul class="list-unstyled">
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Penyusunan kebijakan teknis komunikasi dan informatika</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Pengelolaan sistem informasi pemerintah daerah</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Penyediaan data dan informasi statistik</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Pengamanan informasi dan persandian</li>
+                                        <?php for ($i = 0; $i < $mid; $i++): ?>
+                                            <li><i class="fas fa-check-circle text-success me-2"></i><?php echo htmlspecialchars($fungsi_array[$i] ?? ''); ?></li>
+                                        <?php endfor; ?>
                                     </ul>
                                 </div>
                                 <div class="col-md-6">
                                     <ul class="list-unstyled">
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Pengembangan infrastruktur TIK</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Layanan komunikasi publik</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Koordinasi kegiatan antar perangkat daerah</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i>Pembinaan dan pengawasan teknis</li>
+                                        <?php for ($i = $mid; $i < count($fungsi_array); $i++): ?>
+                                            <li><i class="fas fa-check-circle text-success me-2"></i><?php echo htmlspecialchars($fungsi_array[$i] ?? ''); ?></li>
+                                        <?php endfor; ?>
                                     </ul>
                                 </div>
                             </div>
@@ -119,99 +160,100 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <section id="layanan" class="py-5 bg-primary">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="display-5 fw-bold text-white">Layanan Yang Diberikan</h2>
-                <p class="lead text-white-50">Layanan yang kami berikan untuk masyarakat dan instansi berdasarkan bidang</p>
+                <h2 class="display-5 fw-bold text-white"><?php echo htmlspecialchars($konten_layanan['judul_section'] ?? 'Layanan Yang Diberikan'); ?></h2>
+                <p class="lead text-white-50"><?php echo htmlspecialchars($konten_layanan['deskripsi_section'] ?? 'Layanan yang kami berikan untuk masyarakat dan instansi berdasarkan bidang'); ?></p>
             </div>
-            <div class="row g-4">
-                <!-- Bidang Sekretariat & Umum -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <i class="fas fa-building fa-3x text-primary mb-3"></i>
-                            <h5 class="card-title fw-bold">Bidang Sekretariat & Umum</h5>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Administrasi dan Tata Usaha</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Kepegawaian</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengelolaan Keuangan</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengelolaan Aset dan Barang</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Layanan Umum dan Protokol</li>
-                            </ul>
+            <?php
+            // Cek apakah tabel tb_layanan ada
+            $table_layanan_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_layanan'");
+            if (mysqli_num_rows($table_layanan_exists) > 0) {
+                $query_layanan_data = mysqli_query($koneksi, "SELECT * FROM tb_layanan WHERE status = 'aktif' ORDER BY urutan ASC");
+                $total_layanan = mysqli_num_rows($query_layanan_data);
+                $counter = 0;
+                
+                if ($total_layanan > 0) {
+                    // Tampilkan 3 layanan pertama di row pertama
+                    echo '<div class="row g-4">';
+                    while ($layanan = mysqli_fetch_assoc($query_layanan_data)) {
+                        $counter++;
+                        // Setelah 3 layanan, tutup row dan buka row baru dengan justify-content-center
+                        if ($counter == 4) {
+                            echo '</div><div class="row g-4 justify-content-center mt-4">';
+                        }
+                        
+                        $daftar = explode('|', $layanan['daftar_layanan']);
+                        ?>
+                        <div class="col-lg-4 col-md-6">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body text-center">
+                                    <i class="<?php echo htmlspecialchars($layanan['icon']); ?> fa-3x text-<?php echo htmlspecialchars($layanan['icon_color']); ?> mb-3"></i>
+                                    <h5 class="card-title fw-bold"><?php echo htmlspecialchars($layanan['nama_bidang']); ?></h5>
+                                    <ul class="list-unstyled">
+                                        <?php foreach ($daftar as $item): ?>
+                                            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i><?php echo htmlspecialchars(trim($item)); ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <?php
+                    }
+                    echo '</div>';
+                } else {
+                    // Fallback jika tidak ada data
+                    ?>
+                    <div class="text-center text-white">
+                        <p>Belum ada data layanan.</p>
+                    </div>
+                    <?php
+                }
+            } else {
+                // Fallback jika tabel belum ada - tampilkan default
+                ?>
+                <div class="row g-4">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                                <h5 class="card-title fw-bold">Bidang Sekretariat & Umum</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Administrasi dan Tata Usaha</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Kepegawaian</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengelolaan Keuangan</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-laptop fa-3x text-danger mb-3"></i>
+                                <h5 class="card-title fw-bold">Bidang TIK</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Sistem Informasi</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Data dan Basis Data</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Aplikasi</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body text-center">
+                                <i class="fas fa-chart-line fa-3x text-secondary mb-3"></i>
+                                <h5 class="card-title fw-bold">Bidang Statistik & Persandian</h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Penyusunan Data Statistik Daerah</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Analisis Data untuk Perencanaan</li>
+                                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Publikasi Statistik</li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <!-- Bidang Pengelolaan & Layanan Informasi Publik -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <i class="fas fa-info-circle fa-3x text-info mb-3"></i>
-                            <h5 class="card-title fw-bold">Bidang Pengelolaan & Layanan Informasi Publik</h5>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengelolaan Informasi Publik</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Layanan Informasi dan Dokumentasi</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengarsipan dan Klasifikasi Dokumen</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Layanan Permintaan Informasi Publik</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Sistem Informasi</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <!-- Bidang Komunikasi Publik dan Kehumasan -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <i class="fas fa-bullhorn fa-3x text-warning mb-3"></i>
-                            <h5 class="card-title fw-bold">Bidang Komunikasi Publik dan Kehumasan</h5>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Komunikasi Publik dan Media Relations</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Konten dan Publikasi</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Media Sosial</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Event dan Konferensi Pers</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Hubungan Masyarakat</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-4 justify-content-center mt-4">
-                <!-- Bidang TIK -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <i class="fas fa-laptop fa-3x text-danger mb-3"></i>
-                            <h5 class="card-title fw-bold">Bidang TIK</h5>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Sistem Informasi</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Data dan Basis Data</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pengembangan Aplikasi</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Infrastruktur Teknologi Informasi</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Pelatihan dan Edukasi Digital</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Dukungan Teknologi untuk Pemerintah</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-                <!-- Bidang Statistik & Persandian -->
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 shadow-sm">
-                        <div class="card-body text-center">
-                            <i class="fas fa-chart-line fa-3x text-secondary mb-3"></i>
-                            <h5 class="card-title fw-bold">Bidang Statistik & Persandian</h5>
-                            <ul class="list-unstyled">
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Penyusunan Data Statistik Daerah</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Analisis Data untuk Perencanaan</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Publikasi Statistik</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Konsultasi Statistik</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Keamanan Informasi dan Data</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Enkripsi dan Dekripsi Data</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Perlindungan Rahasia Negara</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Audit Keamanan Sistem</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Konsultasi TTE</li>
-                                <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Manajemen Risiko Informasi</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <?php
+            }
+            ?>
         </div>
     </section>
 
@@ -219,70 +261,43 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <section id="galery" class="py-5 bg-primary">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="display-5 fw-bold text-white">Galeri</h2>
-                <p class="lead text-white-50">Dokumentasi Kegiatan Diskominfostaper Kabupaten Karimun</p>
+                <h2 class="display-5 fw-bold text-white"><?php echo htmlspecialchars($konten_galeri['judul_section'] ?? 'Galeri'); ?></h2>
+                <p class="lead text-white-50"><?php echo htmlspecialchars($konten_galeri['deskripsi_section'] ?? 'Dokumentasi Kegiatan Diskominfostaper Kabupaten Karimun'); ?></p>
             </div>
             <div class="row g-4">
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo1.jpeg" class="card-img-top" alt="dokumentasi 1">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
+                <?php
+                // Cek apakah tabel tb_galeri ada
+                $table_galeri_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_galeri'");
+                if (mysqli_num_rows($table_galeri_exists) > 0) {
+                    $query_galeri_data = mysqli_query($koneksi, "SELECT * FROM tb_galeri WHERE status = 'aktif' ORDER BY urutan ASC");
+                    if (mysqli_num_rows($query_galeri_data) > 0) {
+                        while ($galeri = mysqli_fetch_assoc($query_galeri_data)) {
+                            ?>
+                            <div class="col-lg-4 col-md-6">
+                                <div class="card h-100 gallery-card">
+                                    <div class="card-img-wrapper">
+                                        <img src="<?php echo htmlspecialchars($galeri['gambar']); ?>" class="card-img-top" alt="<?php echo htmlspecialchars($galeri['judul']); ?>">
+                                        <div class="card-img-overlay">
+                                            <i class="fas fa-search-plus overlay-icon"></i>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo2.jpeg" class="card-img-top" alt="dokumentasi 2">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo3.jpeg" class="card-img-top" alt="dokumentasi 3">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo4.jpeg" class="card-img-top" alt="dokumentasi 4">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo5.jpeg" class="card-img-top" alt="dokumentasi 5">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="card h-100 gallery-card">
-                        <div class="card-img-wrapper">
-                            <img src="img/dokumentasidiskominfo6.jpeg" class="card-img-top" alt="dokumentasi 6">
-                            <div class="card-img-overlay">
-                                <i class="fas fa-search-plus overlay-icon"></i>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                            <?php
+                        }
+                    } else {
+                        // Fallback jika tidak ada data
+                        for ($i = 1; $i <= 6; $i++) {
+                            echo '<div class="col-lg-4 col-md-6"><div class="card h-100 gallery-card"><div class="card-img-wrapper"><img src="img/dokumentasidiskominfo' . $i . '.jpeg" class="card-img-top" alt="dokumentasi ' . $i . '"><div class="card-img-overlay"><i class="fas fa-search-plus overlay-icon"></i></div></div></div></div>';
+                        }
+                    }
+                } else {
+                    // Fallback jika tabel belum ada
+                    for ($i = 1; $i <= 6; $i++) {
+                        echo '<div class="col-lg-4 col-md-6"><div class="card h-100 gallery-card"><div class="card-img-wrapper"><img src="img/dokumentasidiskominfo' . $i . '.jpeg" class="card-img-top" alt="dokumentasi ' . $i . '"><div class="card-img-overlay"><i class="fas fa-search-plus overlay-icon"></i></div></div></div></div>';
+                    }
+                }
+                ?>
             </div>
         </div>
     </section>
@@ -291,8 +306,8 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
     <section id="kontak" class="py-5 bg-primary">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="display-5 fw-bold text-white">Informasi Kontak</h2>
-                <p class="lead text-white-50">Hubungi kami untuk informasi lebih lanjut</p>
+                <h2 class="display-5 fw-bold text-white"><?php echo htmlspecialchars($konten_kontak['judul_section'] ?? 'Informasi Kontak'); ?></h2>
+                <p class="lead text-white-50"><?php echo htmlspecialchars($konten_kontak['deskripsi_section'] ?? 'Hubungi kami untuk informasi lebih lanjut'); ?></p>
             </div>
             <div class="row g-4">
                 <div class="col-md-6">
@@ -304,7 +319,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                                 </div>
                                 <h5 class="card-title mb-0 fw-bold">Alamat Kantor</h5>
                             </div>
-                            <p class="card-text mb-0">Jl. Jend. Sudirman, Poros RT 004 RW 001<br>Kelurahan Darussaalam, Kecamatan Meral Barat, Kabupaten Karimun<br>Provinsi Kepulauan Riau</p>
+                            <p class="card-text mb-0"><?php echo nl2br(htmlspecialchars($konten_kontak['alamat'] ?? 'Jl. Jend. Sudirman, Poros RT 004 RW 001<br>Kelurahan Darussaalam, Kecamatan Meral Barat, Kabupaten Karimun<br>Provinsi Kepulauan Riau')); ?></p>
                         </div>
                     </div>
                 </div>
@@ -318,8 +333,8 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                                 <h5 class="card-title mb-0 fw-bold">Kontak</h5>
                             </div>
                             <p class="card-text mb-0">
-                                <strong>Email:</strong> diskominfostaper@karimunkab.go.id<br>
-                                <strong>Website Informasi:</strong> <a href="https://diskominfostaper.karimunkab.go.id" target="_blank" class="text-decoration-none">diskominfostaper.karimunkab.go.id</a>
+                                <strong>Email:</strong> <?php echo htmlspecialchars($konten_kontak['email'] ?? 'diskominfostaper@karimunkab.go.id'); ?><br>
+                                <strong>Website Informasi:</strong> <a href="<?php echo htmlspecialchars($konten_kontak['website'] ?? 'https://diskominfostaper.karimunkab.go.id'); ?>" target="_blank" class="text-decoration-none"><?php echo htmlspecialchars(str_replace(['https://', 'http://'], '', $konten_kontak['website'] ?? 'diskominfostaper.karimunkab.go.id')); ?></a>
                             </p>
                         </div>
                     </div>
@@ -334,7 +349,7 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
             <div class="row text-center">
                 <div class="col-lg-6 mb-4">
                     <div class="footer-logo mb-3">
-                        <img src="img/diskominfotbk.jpg" alt="Logo" class="img-fluid rounded-circle shadow" style="max-width: 80px; border: 3px solid rgba(255,255,255,0.3);">
+                        <img src="<?php echo htmlspecialchars($logo_path); ?>" alt="Logo" class="img-fluid rounded-circle shadow" style="max-width: 80px; border: 3px solid rgba(255,255,255,0.3);">
                     </div>
                     <h5 class="fw-bold mb-3">Diskominfostaper Kabupaten Karimun</h5>
                     <p class="mb-0 opacity-75">Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun</p>
@@ -342,10 +357,10 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
                 <div class="col-lg-6 mb-4">
                     <h5 class="fw-bold mb-4">Media Sosial Kami</h5>
                     <div class="social-links d-flex justify-content-center mb-3">
-                        <a href="https://www.instagram.com/diskominfo_karimun/" class="text-white me-4" target="_blank" title="Instagram">
+                        <a href="<?php echo htmlspecialchars($konten_kontak['instagram'] ?? 'https://www.instagram.com/diskominfo_karimun/'); ?>" class="text-white me-4" target="_blank" title="Instagram">
                             <i class="fab fa-instagram"></i>
                         </a>
-                        <a href="https://www.youtube.com/@DiskominfoKarimun" class="text-white" target="_blank" title="YouTube">
+                        <a href="<?php echo htmlspecialchars($konten_kontak['youtube'] ?? 'https://www.youtube.com/@DiskominfoKarimun'); ?>" class="text-white" target="_blank" title="YouTube">
                             <i class="fab fa-youtube"></i>
                         </a>
                     </div>
