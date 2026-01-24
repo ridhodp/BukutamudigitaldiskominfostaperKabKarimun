@@ -151,6 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     <li class="nav-item mb-2">
                         <a class="nav-link" href="data_user.php"><i class="fas fa-user me-2"></i>Data User Admin</a>
                     </li>
+                    <li class="nav-item mb-2">
+                        <a class="nav-link" href="kelola_menu.php"><i class="fas fa-bars me-2"></i>Kelola Menu Website</a>
+                    </li>
                 </ul>
             </nav>
 

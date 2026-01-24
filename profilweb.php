@@ -29,11 +29,13 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="#beranda">Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#profil">Profil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#layanan">Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#galery">Galeri</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+                    <?php
+                    // Ambil menu dari database yang aktif saja, urutkan berdasarkan urutan
+                    $query_menu = mysqli_query($koneksi, "SELECT * FROM tb_menu WHERE status = 'aktif' ORDER BY urutan ASC");
+                    while ($menu = mysqli_fetch_assoc($query_menu)) {
+                        echo '<li class="nav-item"><a class="nav-link" href="' . htmlspecialchars($menu['link']) . '">' . htmlspecialchars($menu['nama_menu']) . '</a></li>';
+                    }
+                    ?>
                 </ul>
             </div>
         </div>
