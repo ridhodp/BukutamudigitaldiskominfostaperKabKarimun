@@ -17,7 +17,7 @@ if (isset($_SESSION['username'])) {
     <link rel="icon" href="img/diskominfotbk.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="css/register.css" rel="stylesheet">
+    <link href="css/register.css?v=<?= filemtime(__DIR__ . '/css/register.css') ?>" rel="stylesheet">
 </head>
 <body>
     <div class="register-container">
@@ -37,7 +37,6 @@ if (isset($_SESSION['username'])) {
             <div class="alert alert-danger">
                 <?php
                 if ($_GET['error'] == '1') echo "Username sudah digunakan!";
-                elseif ($_GET['error'] == '2') echo "Email sudah digunakan!";
                 elseif ($_GET['error'] == '3') echo "Password tidak cocok!";
                 elseif ($_GET['error'] == '4') echo "Gagal registrasi!";
                 ?>
@@ -45,10 +44,6 @@ if (isset($_SESSION['username'])) {
         <?php endif; ?>
 
         <form method="POST" action="proses_register.php">
-            <div class="form-group">
-                <input type="email" class="form-control" name="email" placeholder="Email" required>
-            </div>
-
             <div class="form-group">
                 <input type="text" class="form-control" name="username" placeholder="Username" required>
             </div>
@@ -59,11 +54,6 @@ if (isset($_SESSION['username'])) {
 
             <div class="form-group">
                 <input type="password" class="form-control" name="confirm_password" placeholder="Konfirmasi Password" required>
-            </div>
-
-
-            <div class="form-group">
-                <input type="text" class="form-control" name="ket" placeholder="Status Jabatan DiDinas" required>
             </div>
 
             <button type="submit" class="btn-register">Register</button>

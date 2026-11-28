@@ -17,7 +17,7 @@ if (isset($_SESSION['username'])) {
     <link rel="icon" href="img/diskominfotbk.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="css/login.css" rel="stylesheet">
+    <link href="css/login.css?v=<?= filemtime(__DIR__ . '/css/login.css') ?>" rel="stylesheet">
 </head>
 <body>
     <div class="login-container">
