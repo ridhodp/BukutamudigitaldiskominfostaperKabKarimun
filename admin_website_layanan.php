@@ -189,11 +189,11 @@ $query_layanan = mysqli_query($koneksi, "SELECT * FROM tb_layanan ORDER BY uruta
                                             </div>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-sm btn-warning" onclick="editLayanan(<?php echo $layanan['id']; ?>, '<?php echo htmlspecialchars($layanan['nama_bidang'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['icon'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['icon_color'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['daftar_layanan'], ENT_QUOTES); ?>', <?php echo $layanan['urutan']; ?>, '<?php echo $layanan['status']; ?>')">
-                                                <i class="fas fa-edit"></i> Edit
+                                            <button type="button" class="btn btn-sm btn-warning" title="Edit" onclick="editLayanan(<?php echo $layanan['id']; ?>, '<?php echo htmlspecialchars($layanan['nama_bidang'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['icon'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['icon_color'], ENT_QUOTES); ?>', '<?php echo htmlspecialchars($layanan['daftar_layanan'], ENT_QUOTES); ?>', <?php echo $layanan['urutan']; ?>, '<?php echo $layanan['status']; ?>')">
+                                                <i class="fas fa-pen"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-danger" onclick="hapusLayanan(<?php echo $layanan['id']; ?>, '<?php echo htmlspecialchars($layanan['nama_bidang'], ENT_QUOTES); ?>')">
-                                                <i class="fas fa-trash"></i> Hapus
+                                            <button type="button" class="btn btn-sm btn-danger" title="Hapus" onclick="hapusLayanan(<?php echo $layanan['id']; ?>, '<?php echo htmlspecialchars($layanan['nama_bidang'], ENT_QUOTES); ?>')">
+                                                <i class="fas fa-trash"></i>
                                             </button>
                                         </div>
                                     </div>

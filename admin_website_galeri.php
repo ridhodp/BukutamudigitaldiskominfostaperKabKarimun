@@ -233,7 +233,7 @@ $query_galeri = mysqli_query($koneksi, "SELECT * FROM tb_galeri ORDER BY urutan 
                                             <a href="?toggle=<?php echo $galeri['id']; ?>" class="btn btn-sm btn-<?php echo $galeri['status'] == 'aktif' ? 'warning' : 'success'; ?>">
                                                 <i class="fas fa-<?php echo $galeri['status'] == 'aktif' ? 'eye-slash' : 'eye'; ?>"></i>
                                             </a>
-                                            <a href="?hapus=<?php echo $galeri['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus gambar ini?')">
+                                            <a href="?hapus=<?php echo $galeri['id']; ?>" class="btn btn-sm btn-danger" title="Hapus" onclick="return confirm('Hapus gambar ini?')">
                                                 <i class="fas fa-trash"></i>
                                             </a>
                                         </div>

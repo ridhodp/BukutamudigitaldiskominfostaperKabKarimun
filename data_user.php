@@ -131,8 +131,8 @@ if (!isset($_SESSION['username'])) {
                                         <td>{$data['email']}</td>
                                         <td>{$data['ket']}</td>
                                         <td>
-                                            <a href='edit_user.php?id={$data['username']}' class='btn btn-sm btn-warning'>Edit</a>
-                                            <a href='hapus_user.php?id={$data['username']}' class='btn btn-sm btn-danger' onclick='return confirm(\"Yakin hapus?\")'>Hapus</a>
+                                            <a href='edit_user.php?id={$data['username']}' class='btn btn-sm btn-warning' title='Edit'><i class='fas fa-pen'></i></a>
+                                            <a href='hapus_user.php?id={$data['username']}' class='btn btn-sm btn-danger' title='Hapus' onclick='return confirm(\"Yakin hapus?\")'><i class='fas fa-trash'></i></a>
                                         </td>
                                     </tr>";
                                     $no++;

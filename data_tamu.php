@@ -140,8 +140,8 @@ include 'config/koneksi.php';
                                         <td>{$data['bidang']}</td>
                                         <td>{$data['alamat']}</td>
                                         <td>
-                                            <a href='edit_tamu.php?id={$data['id']}' class='btn btn-sm btn-warning'>Edit</a>
-                                            <a href='hapus_tamu.php?id={$data['id']}' class='btn btn-sm btn-danger' onclick='return confirm(\"Yakin hapus?\")'>Hapus</a>
+                                            <a href='edit_tamu.php?id={$data['id']}' class='btn btn-sm btn-warning' title='Edit'><i class='fas fa-pen'></i></a>
+                                            <a href='hapus_tamu.php?id={$data['id']}' class='btn btn-sm btn-danger' title='Hapus' onclick='return confirm(\"Yakin hapus?\")'><i class='fas fa-trash'></i></a>
                                         </td>
                                     </tr>";
                                     $no++;
