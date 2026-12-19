@@ -1,2 +1,5 @@
 .env
 vendor/
+deploy/.last_reset
+deploy/.reset_lock
+dist/

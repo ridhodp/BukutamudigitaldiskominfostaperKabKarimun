@@ -2,4 +2,3 @@
 <FilesMatch "\.(php|phtml|php[0-9]?|phar|phps)$">
     Require all denied
 </FilesMatch>
-php_flag engine off

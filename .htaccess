@@ -1,0 +1,4 @@
+# Sembunyikan file konfigurasi & folder internal dari pengunjung.
+RedirectMatch 404 /\.(?!well-known/)
+RedirectMatch 404 ^/(deploy|db|vendor)(/|$)
+RedirectMatch 404 /(composer\.(json|lock)|Dockerfile|INSTALASI_MENU\.md|PERBEDAAN_ADMIN\.md)$
