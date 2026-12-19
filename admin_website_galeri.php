@@ -88,8 +88,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
         $target_dir = "img/";
         $file_name = time() . "_" . basename($_FILES["gambar"]["name"]);
         $target_file = $target_dir . $file_name;
+        // Hanya terima file gambar asli (mencegah upload skrip .php).
+        $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+        $is_image = in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
+            && getimagesize($_FILES["gambar"]["tmp_name"]) !== false;
         
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
+        if ($is_image && move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
             mysqli_query($koneksi, "INSERT INTO tb_galeri (judul, gambar, urutan, status) VALUES ('$judul', '$target_file', $urutan, 'aktif')");
             header("Location: admin_website_galeri.php?success=tambah");
             exit();
