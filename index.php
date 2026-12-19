@@ -1,11 +1,15 @@
 <?php
-// Force HTTPS
-if (!isset($_SERVER['HTTPS']) || $_SERVER['HTTPS'] !== 'on') {
+include 'config/koneksi.php';
+
+// Paksa HTTPS (bisa dimatikan dengan FORCE_HTTPS=0 di .env, mis. sebelum SSL hosting aktif).
+// Header X-Forwarded-Proto ikut dicek supaya tidak redirect tanpa henti di balik proxy.
+$is_https = (($_SERVER['HTTPS'] ?? '') === 'on')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+    || (($_SERVER['SERVER_PORT'] ?? '') == 443);
+if (env_value(['FORCE_HTTPS'], '1') !== '0' && !$is_https) {
     header("Location: https://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
     exit();
 }
-
-include 'config/koneksi.php';
 $query_tamu = mysqli_query($koneksi, "SELECT COUNT(*) as jumlah_tamu FROM tb_tamu");
 $data_tamu = mysqli_fetch_assoc($query_tamu);
 $jumlah_tamu = $data_tamu['jumlah_tamu'];
