@@ -44,7 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         // Check if image file is a actual image or fake image
         $check = getimagesize($_FILES["foto_profil"]["tmp_name"]);
-        if ($check !== false) {
+        // Hanya terima file gambar asli (mencegah upload skrip .php).
+        if ($check !== false && in_array($imageFileType, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
             if (move_uploaded_file($_FILES["foto_profil"]["tmp_name"], $target_file)) {
                 $foto_profil = $target_file;
             }
