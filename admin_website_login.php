@@ -26,6 +26,8 @@ if (isset($_SESSION['admin_website'])) {
 
             <?php if (isset($_GET['error']) && $_GET['error'] == 'yes'): ?>
                 <div class="alert alert-danger" role="alert">Username atau password salah.</div>
+            <?php elseif (isset($_GET['error']) && $_GET['error'] == 'batas'): ?>
+                <div class="alert alert-danger" role="alert">Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.</div>
             <?php endif; ?>
 
             <form method="POST" action="cek_admin_website.php">

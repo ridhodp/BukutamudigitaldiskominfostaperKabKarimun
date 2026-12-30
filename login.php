@@ -26,6 +26,8 @@ if (isset($_SESSION['username'])) {
 
             <?php if (isset($_GET['error']) && $_GET['error'] == 'yes'): ?>
                 <div class="alert alert-danger" role="alert">Username atau password salah.</div>
+            <?php elseif (isset($_GET['error']) && $_GET['error'] == 'batas'): ?>
+                <div class="alert alert-danger" role="alert">Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.</div>
             <?php endif; ?>
 
             <form method="POST" action="cek_login.php">
@@ -40,7 +42,7 @@ if (isset($_SESSION['username'])) {
                 </div>
                 <button type="submit" class="btn btn-primary mt-2">Masuk</button>
             </form>
-            <p class="auth-link">Belum punya akun? <a href="register.php">Daftar</a></p>
+            <p class="auth-link">Belum punya akun? Hubungi admin.</p>
         </div>
     </main>
 </body>
