@@ -32,6 +32,17 @@ ALLOWED_PERIODS = {
     "tahun": {"2025"},
 }
 
+# Menu dan tab laporan menuju periode yang ada datanya, bukan periode berjalan yang kosong di demo.
+REPORT_LINKS = {
+    f"data_laporan.php{q}": f"data_laporan.php?type={t}&{t}={v}&bidang="
+    for q, t, v in (
+        ("", "bulan", "2025-10"),
+        ("?type=minggu", "minggu", "2025-41"),
+        ("?type=bulan", "bulan", "2025-10"),
+        ("?type=tahun", "tahun", "2025"),
+    )
+}
+
 # Tautan yang mengubah data atau mengakhiri sesi: tidak pernah dibuka saat merekam.
 SKIP = re.compile(r"(logout|hapus|cek_|proses_|toggle=|delete|register)", re.I)
 # Halaman tujuan setelah login (form login di versi statis langsung menuju ke sini).
@@ -48,7 +59,7 @@ def static_name(path: str, query: str = "") -> str:
     params = sorted((k, v) for k, v in parse_qsl(query, keep_blank_values=True))
     if params:
         stem += "__" + "_".join(re.sub(r"[^A-Za-z0-9-]", "-", f"{k}-{v}") for k, v in params)
-    return stem + ".html"
+    return stem + (".pdf" if "generate_pdf" in dict(params) else ".html")
 
 
 def local(url: str):
@@ -85,7 +96,7 @@ def main():
         api = ctx.request
 
         seen_pages, assets = set(), set()
-        queue = deque(["index.php", "login.php", "admin_website_login.php", "dashboard.php", "admin_website_dashboard.php"])
+        queue = deque(["index.php", "login.php", "admin_website_login.php", "dashboard.php", "data_laporan.php", "admin_website_dashboard.php"])
 
         def enqueue(url):
             loc = local(url)
@@ -114,7 +125,7 @@ def main():
             ctype = resp.headers.get("content-type", "")
             name = static_name(path, query)
             if "pdf" in ctype:
-                (OUT / name.replace(".html", ".pdf")).write_bytes(resp.body())
+                (OUT / name).write_bytes(resp.body())
                 continue
             soup = BeautifulSoup(resp.text(), "html.parser")
 
@@ -131,7 +142,7 @@ def main():
                         el[attr] = "#"
                         el["data-demo-blocked"] = "1"
                         continue
-                    new = enqueue(val)
+                    new = enqueue(REPORT_LINKS.get(val, val))
                     if new:
                         el[attr] = new
 
