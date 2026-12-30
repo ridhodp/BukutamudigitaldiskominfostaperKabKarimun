@@ -8,19 +8,17 @@ $jumlah_tamu = $data_tamu['jumlah_tamu'];
 
 // Ambil konten dari database
 $konten_beranda = getKontenArray($koneksi, 'beranda');
+$foto_depan = foto_depan($konten_beranda);
+[$foto_lebar, $foto_tinggi] = getimagesize($foto_depan) ?: [960, 1280];
 $konten_profil = getKontenArray($koneksi, 'profil');
 $konten_layanan = getKontenArray($koneksi, 'layanan');
 $konten_galeri = getKontenArray($koneksi, 'galeri');
 $konten_kontak = getKontenArray($koneksi, 'kontak');
 
 // Ambil logo dari database
-$logo_path = 'img/diskominfotbk.jpg'; // default
-$query_logo = mysqli_query($koneksi, "SELECT konten FROM tb_konten_website WHERE section = 'general' AND field = 'logo'");
-if ($query_logo && mysqli_num_rows($query_logo) > 0) {
-    $logo_data = mysqli_fetch_assoc($query_logo);
-    if (!empty($logo_data['konten']) && file_exists($logo_data['konten'])) {
-        $logo_path = $logo_data['konten'];
-    }
+$logo_path = getKontenArray($koneksi, 'general')['logo'] ?? '';
+if (!$logo_path || !is_file($logo_path)) {
+    $logo_path = 'img/diskominfotbk.jpg'; // default
 }
 ?>
 <!DOCTYPE html>
@@ -89,7 +87,7 @@ if ($query_logo && mysqli_num_rows($query_logo) > 0) {
                     <a href="<?php echo htmlspecialchars($konten_beranda['tombol_2_link'] ?? '#kontak'); ?>" class="btn btn-garis"><?php echo htmlspecialchars($konten_beranda['tombol_2_text'] ?? 'Hubungi Kami'); ?></a>
                 </div>
             </div>
-            <img class="hero-foto" src="img/dokumentasidiskominfo1.jpeg" alt="Pegawai Diskominfostaper di depan kantor dinas" width="960" height="1280">
+            <img class="hero-foto" src="<?php echo htmlspecialchars($foto_depan); ?>" alt="<?php echo $foto_depan === FOTO_DEPAN_BAWAAN ? 'Pegawai Diskominfostaper di depan kantor dinas' : 'Diskominfostaper Kabupaten Karimun'; ?>" width="<?php echo $foto_lebar; ?>" height="<?php echo $foto_tinggi; ?>">
         </div>
     </section>
 

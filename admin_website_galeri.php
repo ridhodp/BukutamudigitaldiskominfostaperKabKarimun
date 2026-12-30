@@ -7,6 +7,7 @@ if (!isset($_SESSION['admin_website'])) {
 }
 
 include 'config/koneksi.php';
+include_once 'config/functions_konten.php';
 
 // Cek dan buat tabel tb_galeri jika belum ada
 $table_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_galeri'");
@@ -58,23 +59,9 @@ if (mysqli_num_rows($table_konten) == 0) {
 
 // Proses simpan judul section
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'update_section') {
-    $judul = mysqli_real_escape_string($koneksi, $_POST['judul_section']);
-    $deskripsi = mysqli_real_escape_string($koneksi, $_POST['deskripsi_section']);
-    
-    $check = mysqli_query($koneksi, "SELECT id FROM tb_konten_website WHERE section = 'galeri' AND field = 'judul_section'");
-    if (mysqli_num_rows($check) > 0) {
-        mysqli_query($koneksi, "UPDATE tb_konten_website SET konten = '$judul' WHERE section = 'galeri' AND field = 'judul_section'");
-    } else {
-        mysqli_query($koneksi, "INSERT INTO tb_konten_website (section, field, konten, status) VALUES ('galeri', 'judul_section', '$judul', 'aktif')");
-    }
-    
-    $check2 = mysqli_query($koneksi, "SELECT id FROM tb_konten_website WHERE section = 'galeri' AND field = 'deskripsi_section'");
-    if (mysqli_num_rows($check2) > 0) {
-        mysqli_query($koneksi, "UPDATE tb_konten_website SET konten = '$deskripsi' WHERE section = 'galeri' AND field = 'deskripsi_section'");
-    } else {
-        mysqli_query($koneksi, "INSERT INTO tb_konten_website (section, field, konten, status) VALUES ('galeri', 'deskripsi_section', '$deskripsi', 'aktif')");
-    }
-    
+    simpan_konten($koneksi, 'galeri', 'judul_section', $_POST['judul_section'] ?? '');
+    simpan_konten($koneksi, 'galeri', 'deskripsi_section', $_POST['deskripsi_section'] ?? '');
+
     header("Location: admin_website_galeri.php?success=section");
     exit();
 }
@@ -88,6 +75,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
         exit();
     }
     header("Location: admin_website_galeri.php?error=1");
+    exit();
+}
+
+// Proses edit: judul, urutan, dan gambar bila ada file baru
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['action'] ?? '') === 'edit') {
+    $id = (int) ($_POST['id'] ?? 0);
+    if (($_FILES['gambar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $target_file = simpan_gambar($_FILES['gambar'], 'img');
+        if (!$target_file) {
+            header("Location: admin_website_galeri.php?error=1");
+            exit();
+        }
+        db_query($koneksi, 'UPDATE tb_galeri SET gambar = ? WHERE id = ?', [$target_file, $id]);
+    }
+    db_query($koneksi, 'UPDATE tb_galeri SET judul = ?, urutan = ? WHERE id = ?', [$_POST['judul'] ?? '', (int) ($_POST['urutan'] ?? 0), $id]);
+    header("Location: admin_website_galeri.php?success=edit");
     exit();
 }
 
@@ -178,6 +181,7 @@ include 'partials/app_atas.php';
                                 <span class="meta"><span class="<?php echo $galeri['status']; ?>"><?php echo ucfirst($galeri['status']); ?></span>, urutan <?php echo $galeri['urutan']; ?></span>
                                 <form method="POST" class="row-actions">
                                     <?php echo csrf_field(); ?>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal" data-foto="<?php echo htmlspecialchars(json_encode($galeri)); ?>">Edit</button>
                                     <button type="submit" name="toggle" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-secondary"><?php echo $galeri['status'] == 'aktif' ? 'Sembunyikan' : 'Tampilkan'; ?></button>
                                     <button type="submit" name="hapus" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus gambar ini?')">Hapus</button>
                                 </form>
@@ -202,7 +206,7 @@ include 'partials/app_atas.php';
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label">Judul/Keterangan</label>
-                            <input type="text" class="form-control" name="judul" required>
+                            <input type="text" class="form-control" name="judul" maxlength="100" required>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Gambar</label>
@@ -221,5 +225,50 @@ include 'partials/app_atas.php';
             </div>
         </div>
     </div>
+
+    <!-- Modal Edit -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalJudul">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalJudul">Edit Gambar Galeri</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <form method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
+                    <input type="hidden" name="action" value="edit">
+                    <input type="hidden" name="id" value="">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="edit_judul">Judul/Keterangan</label>
+                            <input type="text" class="form-control" id="edit_judul" name="judul" maxlength="100" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="edit_urutan">Urutan</label>
+                            <input type="number" class="form-control" id="edit_urutan" name="urutan" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="edit_gambar">Ganti gambar</label>
+                            <input type="file" class="form-control" id="edit_gambar" name="gambar" accept="image/*">
+                            <small class="text-muted">Kosongkan bila gambarnya tetap.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('editModal').addEventListener('show.bs.modal', function (e) {
+            var form = this.querySelector('form');
+            var foto = JSON.parse(e.relatedTarget.dataset.foto);
+            form.reset();
+            ['id', 'judul', 'urutan'].forEach(function (n) { form.elements[n].value = foto[n]; });
+        });
+    </script>
 </body>
 </html>

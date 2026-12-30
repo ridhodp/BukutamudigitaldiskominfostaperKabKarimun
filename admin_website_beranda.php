@@ -7,6 +7,7 @@ if (!isset($_SESSION['admin_website'])) {
 }
 
 include 'config/koneksi.php';
+include_once 'config/functions_konten.php';
 
 // Cek dan buat tabel jika belum ada
 $table_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_konten_website'");
@@ -30,12 +31,7 @@ if (mysqli_num_rows($table_exists) == 0) {
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'upload_logo') {
     $target_file = simpan_gambar($_FILES['logo'] ?? null, 'img');
     if ($target_file) {
-        $lama = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT id, konten FROM tb_konten_website WHERE section = 'general' AND field = 'logo'"));
-        if ($lama) {
-            db_query($koneksi, "UPDATE tb_konten_website SET konten = ? WHERE id = ?", [$target_file, $lama['id']]);
-        } else {
-            db_query($koneksi, "INSERT INTO tb_konten_website (section, field, konten, status) VALUES ('general', 'logo', ?, 'aktif')", [$target_file]);
-        }
+        simpan_konten($koneksi, 'general', 'logo', $target_file);
         header("Location: admin_website_beranda.php?success=logo");
         exit();
     }
@@ -43,19 +39,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
     exit();
 }
 
+// Proses ganti foto depan, atau kembali ke foto bawaan
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['action'] ?? '', ['upload_foto', 'reset_foto'], true)) {
+    $target_file = $_POST['action'] === 'reset_foto' ? '' : simpan_gambar($_FILES['foto'] ?? null, 'img');
+    if ($target_file === null) {
+        header("Location: admin_website_beranda.php?error=foto");
+        exit();
+    }
+    simpan_konten($koneksi, 'beranda', 'foto', $target_file);
+    header("Location: admin_website_beranda.php?success=foto");
+    exit();
+}
+
 // Proses simpan konten
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && (!isset($_POST['action']) || $_POST['action'] != 'upload_logo')) {
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && !isset($_POST['action'])) {
     $fields = ['judul_utama', 'deskripsi_utama', 'deskripsi_lengkap', 'tombol_1_text', 'tombol_1_link', 'tombol_2_text', 'tombol_2_link'];
     
     foreach ($fields as $field) {
-        $value = mysqli_real_escape_string($koneksi, $_POST[$field] ?? '');
-        $check = mysqli_query($koneksi, "SELECT id FROM tb_konten_website WHERE section = 'beranda' AND field = '$field'");
-        
-        if (mysqli_num_rows($check) > 0) {
-            mysqli_query($koneksi, "UPDATE tb_konten_website SET konten = '$value' WHERE section = 'beranda' AND field = '$field'");
-        } else {
-            mysqli_query($koneksi, "INSERT INTO tb_konten_website (section, field, konten, status) VALUES ('beranda', '$field', '$value', 'aktif')");
-        }
+        simpan_konten($koneksi, 'beranda', $field, $_POST[$field] ?? '');
     }
     
     header("Location: admin_website_beranda.php?success=1");
@@ -68,6 +69,8 @@ $konten = [];
 while ($row = mysqli_fetch_assoc($query)) {
     $konten[$row['field']] = $row['konten'] ?: $row['judul'];
 }
+
+$foto_depan = foto_depan($konten);
 
 // Ambil logo
 $logo_path = 'img/diskominfotbk.jpg'; // default
@@ -92,14 +95,14 @@ include 'partials/app_atas.php';
 
             <?php if (isset($_GET['success'])): ?>
                 <div class="alert alert-success alert-dismissible fade show">
-                    <?php echo $_GET['success'] == 'logo' ? 'Logo berhasil diperbarui!' : 'Konten beranda berhasil disimpan!'; ?>
+                    <?php echo ['logo' => 'Logo berhasil diperbarui!', 'foto' => 'Foto depan berhasil diperbarui!'][(string) $_GET['success']] ?? 'Konten beranda berhasil disimpan!'; ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             <?php endif; ?>
 
             <?php if (isset($_GET['error'])): ?>
                 <div class="alert alert-danger alert-dismissible fade show">
-                    Gagal mengunggah logo. Pastikan file adalah gambar (jpg, png, gif, webp).
+                    Gagal mengunggah <?php echo $_GET['error'] === 'foto' ? 'foto' : 'logo'; ?>. Pastikan file adalah gambar (jpg, png, gif, webp).
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             <?php endif; ?>
@@ -128,6 +131,38 @@ include 'partials/app_atas.php';
                             </div>
                         </div>
                     </form>
+                </div>
+            </div>
+
+            <!-- Card Foto Depan -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Foto Depan</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3 text-center mb-3">
+                            <img src="<?php echo htmlspecialchars($foto_depan); ?>" alt="Foto depan saat ini" class="foto-preview">
+                            <p class="text-muted mt-2 mb-0"><small>Foto saat ini</small></p>
+                        </div>
+                        <div class="col-md-9">
+                            <form method="POST" enctype="multipart/form-data">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="action" value="upload_foto">
+                                <div class="mb-3">
+                                    <label class="form-label" for="foto">Unggah foto baru</label>
+                                    <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required>
+                                    <small class="text-muted">Tampil di samping judul utama. Format: JPG, PNG, GIF, WEBP, lebar minimal 1000 pixel. Tepi foto bisa terpotong mengikuti ukuran layar.</small>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Unggah foto</button>
+                                    <?php if ($foto_depan !== FOTO_DEPAN_BAWAAN): ?>
+                                    <button type="submit" name="action" value="reset_foto" class="btn btn-outline-secondary" formnovalidate>Pakai foto bawaan</button>
+                                    <?php endif; ?>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
 

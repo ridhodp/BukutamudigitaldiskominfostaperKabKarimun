@@ -6,7 +6,10 @@ if (!isset($_SESSION['username'])) {
     header("Location: login.php");
     exit();
 }
+include 'config/koneksi.php';
 wajib_admin();
+
+$pesan_sukses = ['1' => 'User berhasil ditambahkan.', '2' => 'User berhasil diubah.', '3' => 'User berhasil dihapus.'];
 
 $judul_halaman = 'Data User Admin';
 $menu_aktif = 'data_user.php';
@@ -17,7 +20,15 @@ include 'partials/app_atas.php';
                 <div>
                     <h1>Data User Admin</h1>
                 </div>
+                <a href="tambah_user.php" class="btn btn-primary">Tambah user</a>
             </div>
+
+            <?php if (isset($pesan_sukses[(string) ($_GET['success'] ?? '')])): ?>
+                <div class="alert alert-success alert-dismissible fade show">
+                    <?php echo $pesan_sukses[$_GET['success']]; ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                </div>
+            <?php endif; ?>
 
             <div class="card">
                 <div class="card-body">
@@ -28,12 +39,12 @@ include 'partials/app_atas.php';
                                 <th>Username</th>
                                 <th>Email</th>
                                 <th>Jabatan di Dinas</th>
+                                <th>Level</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php
-                            include 'config/koneksi.php';
                             $query = mysqli_query($koneksi, "SELECT * FROM user ORDER BY username");
                             $no = 1;
                             while ($data = mysqli_fetch_array($query)):
@@ -43,14 +54,17 @@ include 'partials/app_atas.php';
                                 <td data-label="Username"><?php echo htmlspecialchars($data['username']); ?></td>
                                 <td data-label="Email"><?php echo htmlspecialchars($data['email']); ?></td>
                                 <td data-label="Jabatan"><?php echo htmlspecialchars($data['ket']); ?></td>
+                                <td data-label="Level"><?php echo $data['level'] == 1 ? 'Admin' : 'Petugas'; ?></td>
                                 <td>
                                     <div class="row-actions">
                                         <a href="edit_user.php?id=<?php echo urlencode($data['username']); ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        <?php if (strcasecmp($data['username'], $_SESSION['username']) !== 0): ?>
                                         <form method="POST" action="hapus_user.php" onsubmit="return confirm('Yakin hapus?')">
                                             <?php echo csrf_field(); ?>
                                             <input type="hidden" name="id" value="<?php echo htmlspecialchars($data['username']); ?>">
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
                                         </form>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>

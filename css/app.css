@@ -693,7 +693,7 @@ td.nowrap {
 
 .galeri-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
     gap: 24px 20px;
 }
 
@@ -707,6 +707,14 @@ td.nowrap {
 
 .galeri-item .row-actions {
     margin-top: 8px;
+}
+
+.foto-preview {
+    width: 100%;
+    max-width: 180px;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 6px;
 }
 
 .logo-preview {

@@ -38,3 +38,7 @@ if ($demo_reset_minutes > 0 && PHP_SAPI !== 'cli') {
 }
 
 $koneksi = buka_koneksi();
+
+if (function_exists('segarkan_sesi')) {
+    segarkan_sesi($koneksi);
+}

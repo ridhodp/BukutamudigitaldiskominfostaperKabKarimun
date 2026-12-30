@@ -21,6 +21,7 @@ if ($panel === 'website') {
     $app_foto = '';
     $app_menu = [
         ['admin_website_dashboard.php', 'fa-gauge', 'Dashboard'],
+        ['admin_website_menu.php', 'fa-bars', 'Menu'],
         ['admin_website_beranda.php', 'fa-house', 'Beranda'],
         ['admin_website_profil.php', 'fa-building', 'Profil'],
         ['admin_website_layanan.php', 'fa-list-check', 'Layanan'],

@@ -36,6 +36,37 @@ function wajib_admin()
     }
 }
 
+/**
+ * Dipanggil config/koneksi.php: samakan sesi dengan data user terbaru, sehingga akun yang dihapus
+ * atau diturunkan levelnya langsung kehilangan akses tanpa menunggu keluar.
+ */
+function segarkan_sesi($koneksi)
+{
+    $level = function ($username) use ($koneksi) {
+        $user = mysqli_fetch_assoc(db_query($koneksi, 'SELECT level FROM user WHERE username = ?', [$username]));
+        return $user['level'] ?? null;
+    };
+    $halaman = basename($_SERVER['SCRIPT_NAME'] ?? '');
+
+    if (isset($_SESSION['admin_website']) && $level($_SESSION['admin_website_username'] ?? '') != 1) {
+        unset($_SESSION['admin_website'], $_SESSION['admin_website_username'], $_SESSION['admin_website_nama'], $_SESSION['admin_website_email']);
+        if (str_starts_with($halaman, 'admin_website_')) {
+            header('Location: admin_website_login.php');
+            exit();
+        }
+    }
+    if (isset($_SESSION['username'])) {
+        $_SESSION['level'] = $level($_SESSION['username']);
+        if ($_SESSION['level'] === null) {
+            unset($_SESSION['username'], $_SESSION['level']);
+            if (!preg_match('/^(admin_website_|proses_|cek_)/', $halaman)) {
+                header('Location: login.php');
+                exit();
+            }
+        }
+    }
+}
+
 /** Halaman yang mengubah data tidak boleh dibuka lewat tautan. */
 function wajib_post($kembali)
 {
@@ -65,6 +96,30 @@ function simpan_password($koneksi, $username, $password)
         mysqli_query($koneksi, 'ALTER TABLE user MODIFY paswd varchar(255) NOT NULL');
     }
     db_query($koneksi, 'UPDATE user SET paswd = ? WHERE username = ?', [password_hash($password, PASSWORD_DEFAULT), $username]);
+}
+
+/** Buat akun baru. Mengembalikan null bila berhasil, atau 'username', 'email' (sudah dipakai), 'gagal'. */
+function buat_user($koneksi, $username, $email, $nama, $password, $level, $ket)
+{
+    if ($username === '' || mb_strlen($username) > 25 || $email === '') {
+        return 'gagal';
+    }
+    foreach (['username' => $username, 'email' => $email] as $kolom => $isi) {
+        if (mysqli_num_rows(db_query($koneksi, "SELECT username FROM user WHERE $kolom = ?", [$isi])) > 0) {
+            return $kolom;
+        }
+    }
+    try {
+        // Password diisi oleh simpan_password().
+        mysqli_begin_transaction($koneksi);
+        db_query($koneksi, "INSERT INTO user (username, email, nama, paswd, level, ket) VALUES (?, ?, ?, '', ?, ?)", [$username, $email, $nama, $level, $ket]);
+        simpan_password($koneksi, $username, $password);
+        mysqli_commit($koneksi);
+    } catch (mysqli_sql_exception $e) {
+        mysqli_rollback($koneksi);
+        return 'gagal';
+    }
+    return null;
 }
 
 /** Cek password. Hash MD5 lama tetap diterima dan langsung diganti dengan yang kuat. */
