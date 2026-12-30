@@ -25,10 +25,10 @@ HERE = Path(__file__).parent
 MAX_PAGES = 800
 
 # Dropdown periode laporan berisi semua minggu/bulan sampai beberapa tahun ke depan.
-# Yang direkam hanya periode yang berisi data demo (Okt-Nov 2025); pilihan lain memunculkan pesan.
+# Yang direkam hanya periode yang berisi data demo (bulan Jun-Nov 2025, minggu Okt-Nov 2025); pilihan lain memunculkan pesan.
 ALLOWED_PERIODS = {
     "minggu": {f"2025-{w:02d}" for w in range(40, 47)},
-    "bulan": {"2025-10", "2025-11"},
+    "bulan": {f"2025-{m:02d}" for m in range(6, 12)},
     "tahun": {"2025"},
 }
 

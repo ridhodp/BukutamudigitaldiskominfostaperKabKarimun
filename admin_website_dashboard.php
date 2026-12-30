@@ -44,6 +44,14 @@ include 'partials/app_atas.php';
                 <a href="admin_website_layanan.php"><span>Layanan aktif</span><strong><?php echo $total_layanan; ?></strong></a>
                 <a href="admin_website_galeri.php"><span>Galeri aktif</span><strong><?php echo $total_galeri; ?></strong></a>
             </div>
+
+            <ul class="link-list">
+                <li><a href="admin_website_beranda.php"><strong>Beranda</strong><span>Logo, judul, dan tombol di bagian paling atas</span></a></li>
+                <li><a href="admin_website_profil.php"><strong>Profil</strong><span>Tentang dinas, visi, misi, dan fungsi utama</span></a></li>
+                <li><a href="admin_website_layanan.php"><strong>Layanan</strong><span>Bidang dan daftar layanannya</span></a></li>
+                <li><a href="admin_website_galeri.php"><strong>Galeri</strong><span>Foto dokumentasi kegiatan</span></a></li>
+                <li><a href="admin_website_kontak.php"><strong>Kontak</strong><span>Alamat, email, dan media sosial</span></a></li>
+            </ul>
 <?php include 'partials/app_bawah.php'; ?>
 </body>
 </html>
