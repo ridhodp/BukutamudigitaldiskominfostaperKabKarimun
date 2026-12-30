@@ -1,23 +1,15 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Pemeriksaan session
 if (!isset($_SESSION['username'])) {
     header("Location: login.php");
     exit();
 }
+wajib_post('data_tamu.php');
 
 include 'config/koneksi.php';
 
-// Ambil ID dari URL
-$id = $_GET['id'];
-
-// Hapus data tamu
-$query = "DELETE FROM tb_tamu WHERE id = $id";
-if (mysqli_query($koneksi, $query)) {
-    header("Location: data_tamu.php?success=3");
-    exit();
-} else {
-    echo "Error: " . mysqli_error($koneksi);
-}
-?>
+db_query($koneksi, 'DELETE FROM tb_tamu WHERE id = ?', [(int) ($_POST['id'] ?? 0)]);
+header("Location: data_tamu.php?success=3");
+exit();

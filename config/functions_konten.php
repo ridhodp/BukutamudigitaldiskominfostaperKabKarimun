@@ -30,6 +30,9 @@ function getKontenArray($koneksi, $section) {
             $value = '';
             if (!empty($row['konten'])) {
                 $value = $row['konten'];
+            } elseif (mb_strlen($row['judul'] ?? '') >= 255) {
+                // Kolom judul maksimal 255 huruf, jadi teks ini terpotong: pakai teks bawaan halaman.
+                continue;
             } elseif (!empty($row['judul'])) {
                 $value = $row['judul'];
             }

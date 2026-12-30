@@ -1,8 +1,8 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
-// Pemeriksaan session - bisa dari admin buku tamu atau admin website
-if (!isset($_SESSION['username']) && !isset($_SESSION['admin_website'])) {
+// Hanya admin buku tamu (level 1) atau admin website
+if (($_SESSION['level'] ?? 0) != 1 && !isset($_SESSION['admin_website'])) {
     header("Location: login.php");
     exit();
 }
@@ -47,7 +47,7 @@ if ($action == 'tambah') {
         header("Location: $redirect_page?success=tambah");
         exit();
     } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal menambahkan menu: " . mysqli_error($koneksi)));
+        header("Location: $redirect_page?error=" . urlencode("Gagal menambahkan menu"));
         exit();
     }
 } elseif ($action == 'edit') {
@@ -63,7 +63,7 @@ if ($action == 'tambah') {
         header("Location: $redirect_page?success=edit");
         exit();
     } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal mengubah menu: " . mysqli_error($koneksi)));
+        header("Location: $redirect_page?error=" . urlencode("Gagal mengubah menu"));
         exit();
     }
 } elseif ($action == 'hapus') {
@@ -75,7 +75,7 @@ if ($action == 'tambah') {
         header("Location: $redirect_page?success=hapus");
         exit();
     } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal menghapus menu: " . mysqli_error($koneksi)));
+        header("Location: $redirect_page?error=" . urlencode("Gagal menghapus menu"));
         exit();
     }
 } else {

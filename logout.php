@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Hapus semua session
 session_unset();

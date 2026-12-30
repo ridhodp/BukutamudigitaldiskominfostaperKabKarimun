@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Pemeriksaan session admin website
 if (!isset($_SESSION['admin_website'])) {

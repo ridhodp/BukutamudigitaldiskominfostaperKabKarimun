@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 if (!isset($_SESSION['admin_website'])) {
     header("Location: admin_website_login.php");
@@ -81,42 +81,28 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
 
 // Proses tambah gambar
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'tambah') {
-    $judul = mysqli_real_escape_string($koneksi, $_POST['judul']);
-    $urutan = intval($_POST['urutan']);
-    
-    if (isset($_FILES['gambar']) && $_FILES['gambar']['error'] == 0) {
-        $target_dir = "img/";
-        $file_name = time() . "_" . basename($_FILES["gambar"]["name"]);
-        $target_file = $target_dir . $file_name;
-        // Hanya terima file gambar asli (mencegah upload skrip .php).
-        $file_ext = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
-        $is_image = in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)
-            && getimagesize($_FILES["gambar"]["tmp_name"]) !== false;
-        
-        if ($is_image && move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-            mysqli_query($koneksi, "INSERT INTO tb_galeri (judul, gambar, urutan, status) VALUES ('$judul', '$target_file', $urutan, 'aktif')");
-            header("Location: admin_website_galeri.php?success=tambah");
-            exit();
-        }
+    $target_file = simpan_gambar($_FILES['gambar'] ?? null, 'img');
+    if ($target_file) {
+        db_query($koneksi, "INSERT INTO tb_galeri (judul, gambar, urutan, status) VALUES (?, ?, ?, 'aktif')", [$_POST['judul'] ?? '', $target_file, (int) ($_POST['urutan'] ?? 0)]);
+        header("Location: admin_website_galeri.php?success=tambah");
+        exit();
     }
     header("Location: admin_website_galeri.php?error=1");
     exit();
 }
 
 // Proses hapus
-if (isset($_GET['hapus'])) {
-    $id = intval($_GET['hapus']);
+if (isset($_POST['hapus'])) {
+    $id = intval($_POST['hapus']);
     mysqli_query($koneksi, "DELETE FROM tb_galeri WHERE id = $id");
     header("Location: admin_website_galeri.php?success=hapus");
     exit();
 }
 
 // Proses toggle status
-if (isset($_GET['toggle'])) {
-    $id = intval($_GET['toggle']);
-    $current = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT status FROM tb_galeri WHERE id = $id"));
-    $new_status = $current['status'] == 'aktif' ? 'nonaktif' : 'aktif';
-    mysqli_query($koneksi, "UPDATE tb_galeri SET status = '$new_status' WHERE id = $id");
+if (isset($_POST['toggle'])) {
+    $id = intval($_POST['toggle']);
+    mysqli_query($koneksi, "UPDATE tb_galeri SET status = IF(status = 'aktif', 'nonaktif', 'aktif') WHERE id = $id");
     header("Location: admin_website_galeri.php?success=update");
     exit();
 }
@@ -130,136 +116,88 @@ while ($row = mysqli_fetch_assoc($query_konten)) {
 
 // Ambil data galeri
 $query_galeri = mysqli_query($koneksi, "SELECT * FROM tb_galeri ORDER BY urutan ASC");
+
+$judul_halaman = 'Kelola Galeri';
+$menu_aktif = 'admin_website_galeri.php';
+$panel = 'website';
+include 'partials/app_atas.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Galeri - Admin Website</title>
-    <link rel="icon" href="img/diskominfotbk.jpg">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f5f7fa; }
-        .navbar-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .sidebar { background: white; min-height: calc(100vh - 60px); box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-        .nav-link { color: #333; padding: 12px 20px; border-radius: 8px; margin-bottom: 5px; }
-        .nav-link:hover, .nav-link.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .card { border: none; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0 !important; }
-        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
-        .galeri-img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
-    </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="admin_website_dashboard.php">
-                <img src="img/diskominfotbk.jpg" alt="Logo" style="height: 40px; margin-right: 10px;">
-                Admin Panel Website
-            </a>
-            <div class="ms-auto d-flex align-items-center">
-                <span class="text-white"><i class="fas fa-user-circle me-2"></i><?php echo htmlspecialchars($_SESSION['admin_website_nama']); ?></span>
+            <div class="page-head">
+                <div>
+                    <h1>Kelola Galeri</h1>
+                </div>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahModal">Tambah gambar</button>
             </div>
-        </div>
-    </nav>
 
-    <div class="container-fluid">
-        <div class="row">
-            <nav class="col-md-3 col-lg-2 sidebar p-3">
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="admin_website_dashboard.php"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_beranda.php"><i class="fas fa-home me-2"></i>Kelola Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_profil.php"><i class="fas fa-building me-2"></i>Kelola Profil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_layanan.php"><i class="fas fa-concierge-bell me-2"></i>Kelola Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="admin_website_galeri.php"><i class="fas fa-images me-2"></i>Kelola Galeri</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_kontak.php"><i class="fas fa-phone me-2"></i>Kelola Kontak</a></li>
-                    <li class="nav-item"><a class="nav-link" href="profilweb.php" target="_blank"><i class="fas fa-globe me-2"></i>Lihat Website</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                </ul>
-            </nav>
-
-            <main class="col-md-9 col-lg-10 p-4">
-                <h2 class="fw-bold mb-4">Kelola Section Galeri</h2>
-
-                <?php if (isset($_GET['success'])): ?>
-                    <div class="alert alert-success alert-dismissible fade show">
-                        <i class="fas fa-check-circle me-2"></i>Berhasil!
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                <?php endif; ?>
-
-                <!-- Edit Judul Section -->
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="fas fa-heading me-2"></i>Judul & Deskripsi Section</h5>
-                    </div>
-                    <div class="card-body">
-                        <form method="POST">
-                            <input type="hidden" name="action" value="update_section">
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Judul Section</label>
-                                    <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Galeri'); ?>">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Deskripsi Section</label>
-                                    <input type="text" class="form-control" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Dokumentasi Kegiatan Diskominfostaper Kabupaten Karimun'); ?>">
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-2"></i>Simpan</button>
-                        </form>
-                    </div>
+            <?php if (isset($_GET['success'])): ?>
+                <div class="alert alert-success alert-dismissible fade show">
+                    Berhasil!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
+            <?php endif; ?>
 
-                <!-- Tambah Gambar -->
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="fas fa-images me-2"></i>Daftar Gambar Galeri</h5>
-                        <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#tambahModal">
-                            <i class="fas fa-plus me-2"></i>Tambah Gambar
-                        </button>
-                    </div>
-                    <div class="card-body">
+            <?php if (isset($_GET['error'])): ?>
+                <div class="alert alert-danger">Gambar gagal diunggah. Gunakan file JPG, PNG, GIF, atau WEBP.</div>
+            <?php endif; ?>
+
+            <!-- Edit Judul Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Judul & Deskripsi Section</h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="update_section">
                         <div class="row">
-                            <?php while ($galeri = mysqli_fetch_assoc($query_galeri)): ?>
-                                <div class="col-lg-4 col-md-6 mb-4">
-                                    <div class="card h-100">
-                                        <img src="<?php echo htmlspecialchars($galeri['gambar']); ?>" class="galeri-img card-img-top" alt="<?php echo htmlspecialchars($galeri['judul']); ?>">
-                                        <div class="card-body">
-                                            <h6 class="card-title"><?php echo htmlspecialchars($galeri['judul']); ?></h6>
-                                            <span class="badge bg-<?php echo $galeri['status'] == 'aktif' ? 'success' : 'secondary'; ?>"><?php echo ucfirst($galeri['status']); ?></span>
-                                            <span class="badge bg-light text-dark">Urutan: <?php echo $galeri['urutan']; ?></span>
-                                        </div>
-                                        <div class="card-footer">
-                                            <a href="?toggle=<?php echo $galeri['id']; ?>" class="btn btn-sm btn-<?php echo $galeri['status'] == 'aktif' ? 'warning' : 'success'; ?>">
-                                                <i class="fas fa-<?php echo $galeri['status'] == 'aktif' ? 'eye-slash' : 'eye'; ?>"></i>
-                                            </a>
-                                            <a href="?hapus=<?php echo $galeri['id']; ?>" class="btn btn-sm btn-danger" onclick="return confirm('Hapus gambar ini?')">
-                                                <i class="fas fa-trash"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            <?php endwhile; ?>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Judul Section</label>
+                                <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Galeri'); ?>">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Deskripsi Section</label>
+                                <input type="text" class="form-control" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Dokumentasi Kegiatan Diskominfostaper Kabupaten Karimun'); ?>">
+                            </div>
                         </div>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Daftar Gambar -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Daftar Gambar Galeri</h2>
+                </div>
+                <div class="card-body">
+                    <div class="galeri-grid">
+                        <?php while ($galeri = mysqli_fetch_assoc($query_galeri)): ?>
+                            <div class="galeri-item">
+                                <img src="<?php echo htmlspecialchars($galeri['gambar']); ?>" alt="<?php echo htmlspecialchars($galeri['judul']); ?>" loading="lazy">
+                                <h3><?php echo htmlspecialchars($galeri['judul']); ?></h3>
+                                <span class="meta"><span class="<?php echo $galeri['status']; ?>"><?php echo ucfirst($galeri['status']); ?></span>, urutan <?php echo $galeri['urutan']; ?></span>
+                                <form method="POST" class="row-actions">
+                                    <?php echo csrf_field(); ?>
+                                    <button type="submit" name="toggle" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-secondary"><?php echo $galeri['status'] == 'aktif' ? 'Sembunyikan' : 'Tampilkan'; ?></button>
+                                    <button type="submit" name="hapus" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus gambar ini?')">Hapus</button>
+                                </form>
+                            </div>
+                        <?php endwhile; ?>
                     </div>
                 </div>
-            </main>
-        </div>
-    </div>
+            </div>
+<?php include 'partials/app_bawah.php'; ?>
 
     <!-- Modal Tambah -->
     <div class="modal fade" id="tambahModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Tambah Gambar Galeri</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title">Tambah Gambar Galeri</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <form method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="action" value="tambah">
                     <div class="modal-body">
                         <div class="mb-3">
@@ -276,14 +214,12 @@ $query_galeri = mysqli_query($koneksi, "SELECT * FROM tb_galeri ORDER BY urutan 
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Simpan</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
