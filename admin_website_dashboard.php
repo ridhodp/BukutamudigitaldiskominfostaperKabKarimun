@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 if (!isset($_SESSION['admin_website'])) {
     header("Location: admin_website_login.php");
@@ -7,151 +7,131 @@ if (!isset($_SESSION['admin_website'])) {
 }
 
 include 'config/koneksi.php';
+include 'config/functions_konten.php';
 
-// Hitung statistik
-$total_menu = 0;
-$total_layanan = 0;
-$total_galeri = 0;
+/** Semua baris sebuah tabel, atau [] bila tabelnya belum dibuat. */
+function isi_tabel($koneksi, $tabel)
+{
+    if (mysqli_num_rows(mysqli_query($koneksi, "SHOW TABLES LIKE '$tabel'")) == 0) {
+        return [];
+    }
+    return mysqli_fetch_all(mysqli_query($koneksi, "SELECT * FROM $tabel ORDER BY urutan ASC"), MYSQLI_ASSOC);
+}
+$aktif = fn($baris) => $baris['status'] === 'aktif';
 
-$query_menu = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM tb_menu WHERE status = 'aktif'");
-if ($query_menu) {
-    $total_menu = mysqli_fetch_assoc($query_menu)['total'];
+$menu = isi_tabel($koneksi, 'tb_menu');
+$layanan = isi_tabel($koneksi, 'tb_layanan');
+$galeri = isi_tabel($koneksi, 'tb_galeri');
+$beranda = getKontenArray($koneksi, 'beranda');
+$kontak = getKontenArray($koneksi, 'kontak');
+
+// Jumlah yang tampil di website, dan yang sedang disembunyikan
+$ringkasan = [];
+foreach (['Menu' => $menu, 'Bidang layanan' => $layanan, 'Foto galeri' => $galeri] as $nama => $daftar) {
+    $tampil = count(array_filter($daftar, $aktif));
+    $ringkasan[] = [$nama, $tampil, count($daftar) - $tampil];
 }
 
-$query_layanan = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM tb_layanan WHERE status = 'aktif'");
-if ($query_layanan) {
-    $total_layanan = mysqli_fetch_assoc($query_layanan)['total'];
-}
-
-$query_galeri = mysqli_query($koneksi, "SELECT COUNT(*) as total FROM tb_galeri WHERE status = 'aktif'");
-if ($query_galeri) {
-    $total_galeri = mysqli_fetch_assoc($query_galeri)['total'];
-}
+$judul_halaman = 'Dashboard';
+$menu_aktif = 'admin_website_dashboard.php';
+$panel = 'website';
+include 'partials/app_atas.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Admin Website</title>
-    <link rel="icon" href="img/diskominfotbk.jpg">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f5f7fa;
-        }
-        .navbar-custom {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-        .sidebar {
-            background: white;
-            min-height: calc(100vh - 60px);
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
-        }
-        .nav-link {
-            color: #333;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            transition: all 0.3s ease;
-        }
-        .nav-link:hover, .nav-link.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-        }
-        .stat-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        .stat-icon {
-            font-size: 3rem;
-            opacity: 0.8;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="admin_website_dashboard.php">
-                <img src="img/diskominfotbk.jpg" alt="Logo" style="height: 40px; margin-right: 10px;">
-                Admin Panel Website
-            </a>
-            <div class="ms-auto d-flex align-items-center">
-                <span class="text-white"><i class="fas fa-user-circle me-2"></i><?php echo htmlspecialchars($_SESSION['admin_website_nama']); ?></span>
+            <div class="page-head">
+                <div>
+                    <h1>Dashboard</h1>
+                </div>
+                <a href="profilweb.php" target="_blank" class="btn btn-primary">Lihat website</a>
             </div>
-        </div>
-    </nav>
 
-    <div class="container-fluid">
-        <div class="row">
-            <nav class="col-md-3 col-lg-2 sidebar p-3">
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link active" href="admin_website_dashboard.php"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_beranda.php"><i class="fas fa-home me-2"></i>Kelola Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_profil.php"><i class="fas fa-building me-2"></i>Kelola Profil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_layanan.php"><i class="fas fa-concierge-bell me-2"></i>Kelola Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_galeri.php"><i class="fas fa-images me-2"></i>Kelola Galeri</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_kontak.php"><i class="fas fa-phone me-2"></i>Kelola Kontak</a></li>
-                    <li class="nav-item"><a class="nav-link" href="profilweb.php" target="_blank"><i class="fas fa-globe me-2"></i>Lihat Website</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                </ul>
-            </nav>
+            <div class="stats">
+                <?php foreach ($ringkasan as [$nama, $tampil, $sembunyi]): ?>
+                <div>
+                    <span><?php echo $nama; ?></span>
+                    <strong><?php echo $tampil; ?></strong>
+                    <span class="stats-ket"><?php echo $sembunyi ? "$sembunyi disembunyikan" : ($tampil ? 'Semua ditampilkan' : 'Belum ada data'); ?></span>
+                </div>
+                <?php endforeach; ?>
+            </div>
 
-            <main class="col-md-9 col-lg-10 p-4">
-                <h2 class="fw-bold mb-4">Dashboard Admin Website</h2>
-                
-                <!-- Statistik -->
-                <div class="row g-4 mb-4">
-                    <div class="col-md-4">
-                        <div class="card stat-card">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="mb-0">Menu Aktif</h6>
-                                    <h2 class="mb-0"><?php echo $total_menu; ?></h2>
-                                </div>
-                                <i class="fas fa-bars stat-icon"></i>
-                            </div>
-                        </div>
+            <div class="dash-grid">
+                <section class="card">
+                    <div class="card-header card-header-link">
+                        <h2>Layanan</h2>
+                        <a href="admin_website_layanan.php">Kelola layanan</a>
                     </div>
-                    <div class="col-md-4">
-                        <div class="card stat-card">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="mb-0">Layanan Aktif</h6>
-                                    <h2 class="mb-0"><?php echo $total_layanan; ?></h2>
-                                </div>
-                                <i class="fas fa-concierge-bell stat-icon"></i>
-                            </div>
-                        </div>
+                    <div class="card-body">
+                        <?php if (!$layanan): ?>
+                            <p class="mb-0">Belum ada bidang layanan.</p>
+                        <?php endif; ?>
+                        <ul class="daftar">
+                            <?php foreach ($layanan as $baris): ?>
+                            <li>
+                                <span><?php echo htmlspecialchars($baris['nama_bidang']); ?></span>
+                                <span class="meta"><?php echo $aktif($baris) ? count(explode('|', $baris['daftar_layanan'])) . ' layanan' : 'Disembunyikan'; ?></span>
+                            </li>
+                            <?php endforeach; ?>
+                        </ul>
                     </div>
-                    <div class="col-md-4">
-                        <div class="card stat-card">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="mb-0">Galeri Aktif</h6>
-                                    <h2 class="mb-0"><?php echo $total_galeri; ?></h2>
-                                </div>
-                                <i class="fas fa-images stat-icon"></i>
-                            </div>
-                        </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header card-header-link">
+                        <h2>Kontak</h2>
+                        <a href="admin_website_kontak.php">Ubah kontak</a>
+                    </div>
+                    <div class="card-body">
+                        <dl class="rincian">
+                            <?php foreach (['alamat' => 'Alamat', 'email' => 'Email', 'website' => 'Website', 'instagram' => 'Instagram', 'youtube' => 'YouTube'] as $kolom => $label): ?>
+                            <dt><?php echo $label; ?></dt>
+                            <dd><?php echo nl2br(htmlspecialchars(str_replace(['<br>', 'https://', 'http://'], ["\n", '', ''], $kontak[$kolom] ?? '') ?: 'Memakai isi bawaan')); ?></dd>
+                            <?php endforeach; ?>
+                        </dl>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card">
+                <div class="card-header card-header-link">
+                    <h2>Galeri</h2>
+                    <a href="admin_website_galeri.php">Kelola galeri</a>
+                </div>
+                <div class="card-body">
+                    <?php if (!$galeri): ?>
+                        <p class="mb-0">Belum ada foto.</p>
+                    <?php endif; ?>
+                    <div class="foto-baris">
+                        <?php foreach (array_slice(array_filter($galeri, $aktif), 0, 6) as $baris): ?>
+                        <img src="<?php echo htmlspecialchars($baris['gambar']); ?>" alt="<?php echo htmlspecialchars($baris['judul']); ?>">
+                        <?php endforeach; ?>
                     </div>
                 </div>
+            </section>
 
-            </main>
-        </div>
-    </div>
+            <section class="card">
+                <div class="card-header card-header-link">
+                    <h2>Menu</h2>
+                    <a href="admin_website_menu.php">Kelola menu</a>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><?php echo htmlspecialchars(implode(', ', array_column(array_filter($menu, $aktif), 'nama_menu')) ?: 'Belum ada menu yang ditampilkan.'); ?></p>
+                </div>
+            </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <section class="card">
+                <div class="card-header card-header-link">
+                    <h2>Teks beranda</h2>
+                    <a href="admin_website_beranda.php">Ubah beranda</a>
+                </div>
+                <div class="card-body">
+                    <dl class="rincian">
+                        <?php foreach (['judul_utama' => 'Judul', 'deskripsi_utama' => 'Subjudul', 'deskripsi_lengkap' => 'Deskripsi'] as $kolom => $label): ?>
+                        <dt><?php echo $label; ?></dt>
+                        <dd><?php echo htmlspecialchars(($beranda[$kolom] ?? '') ?: 'Memakai isi bawaan'); ?></dd>
+                        <?php endforeach; ?>
+                    </dl>
+                </div>
+            </section>
+<?php include 'partials/app_bawah.php'; ?>
 </body>
 </html>

@@ -1,85 +1,54 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
+include 'config/koneksi.php';
+include_once 'config/functions_konten.php';
 
-// Pemeriksaan session - bisa dari admin buku tamu atau admin website
-if (!isset($_SESSION['username']) && !isset($_SESSION['admin_website'])) {
-    header("Location: login.php");
+// Pemeriksaan session admin website
+if (!isset($_SESSION['admin_website'])) {
+    header("Location: admin_website_login.php");
     exit();
 }
+wajib_post('admin_website_menu.php');
+siapkan_tabel_menu($koneksi);
 
-include 'config/koneksi.php';
-
-// Cek apakah tabel tb_menu ada, jika belum buat tabel
-$table_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_menu'");
-if (mysqli_num_rows($table_exists) == 0) {
-    // Buat tabel jika belum ada
-    $create_table = "CREATE TABLE IF NOT EXISTS `tb_menu` (
-        `id` int(11) NOT NULL AUTO_INCREMENT,
-        `nama_menu` varchar(100) NOT NULL,
-        `link` varchar(255) NOT NULL,
-        `urutan` int(11) NOT NULL DEFAULT 0,
-        `status` enum('aktif','nonaktif') NOT NULL DEFAULT 'aktif',
-        `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (`id`)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
-    
-    mysqli_query($koneksi, $create_table);
+function kembali($hasil)
+{
+    header("Location: admin_website_menu.php?$hasil");
+    exit();
 }
 
 $action = $_POST['action'] ?? '';
+$id = (int) ($_POST['id'] ?? 0);
 
-// Tentukan redirect berdasarkan session
-$redirect_page = 'kelola_menu.php'; // Default untuk admin buku tamu
-if (isset($_SESSION['admin_website'])) {
-    $redirect_page = 'admin_website_menu.php'; // Untuk admin website
+if ($action === 'hapus') {
+    db_query($koneksi, 'DELETE FROM tb_menu WHERE id = ?', [$id]);
+    kembali('success=hapus');
 }
 
-if ($action == 'tambah') {
-    $nama_menu = mysqli_real_escape_string($koneksi, $_POST['nama_menu']);
-    $link = mysqli_real_escape_string($koneksi, $_POST['link']);
-    $urutan = intval($_POST['urutan']);
-    $status = mysqli_real_escape_string($koneksi, $_POST['status']);
-
-    $query = "INSERT INTO tb_menu (nama_menu, link, urutan, status) VALUES ('$nama_menu', '$link', $urutan, '$status')";
-    
-    if (mysqli_query($koneksi, $query)) {
-        header("Location: $redirect_page?success=tambah");
-        exit();
-    } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal menambahkan menu: " . mysqli_error($koneksi)));
-        exit();
-    }
-} elseif ($action == 'edit') {
-    $id = intval($_POST['id']);
-    $nama_menu = mysqli_real_escape_string($koneksi, $_POST['nama_menu']);
-    $link = mysqli_real_escape_string($koneksi, $_POST['link']);
-    $urutan = intval($_POST['urutan']);
-    $status = mysqli_real_escape_string($koneksi, $_POST['status']);
-
-    $query = "UPDATE tb_menu SET nama_menu = '$nama_menu', link = '$link', urutan = $urutan, status = '$status' WHERE id = $id";
-    
-    if (mysqli_query($koneksi, $query)) {
-        header("Location: $redirect_page?success=edit");
-        exit();
-    } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal mengubah menu: " . mysqli_error($koneksi)));
-        exit();
-    }
-} elseif ($action == 'hapus') {
-    $id = intval($_POST['id']);
-
-    $query = "DELETE FROM tb_menu WHERE id = $id";
-    
-    if (mysqli_query($koneksi, $query)) {
-        header("Location: $redirect_page?success=hapus");
-        exit();
-    } else {
-        header("Location: $redirect_page?error=" . urlencode("Gagal menghapus menu: " . mysqli_error($koneksi)));
-        exit();
-    }
-} else {
-    header("Location: $redirect_page?error=" . urlencode("Aksi tidak valid"));
-    exit();
+if ($action !== 'tambah' && $action !== 'edit') {
+    kembali('error=gagal');
 }
-?>
+
+$nama_menu = trim($_POST['nama_menu'] ?? '');
+$link = trim($_POST['link'] ?? '');
+$urutan = (int) ($_POST['urutan'] ?? 0);
+$status = ($_POST['status'] ?? '') === 'nonaktif' ? 'nonaktif' : 'aktif';
+
+if ($nama_menu === '' || mb_strlen($nama_menu) > 100) {
+    kembali('error=nama');
+}
+// Hanya #bagian, alamat http(s), atau halaman di situs ini. Skema lain seperti javascript: ditolak.
+if (strlen($link) > 255 || !preg_match('~^(#[a-z][\w-]*|https?://[^\s/]\S*|(?!//)[\w./-]+(\?[^\s#]*)?(#[\w-]*)?)$~iD', $link)) {
+    kembali('error=link');
+}
+
+try {
+    if ($action === 'tambah') {
+        db_query($koneksi, 'INSERT INTO tb_menu (nama_menu, link, urutan, status) VALUES (?, ?, ?, ?)', [$nama_menu, $link, $urutan, $status]);
+    } else {
+        db_query($koneksi, 'UPDATE tb_menu SET nama_menu = ?, link = ?, urutan = ?, status = ? WHERE id = ?', [$nama_menu, $link, $urutan, $status, $id]);
+    }
+} catch (mysqli_sql_exception $e) {
+    kembali('error=gagal');
+}
+kembali("success=$action");

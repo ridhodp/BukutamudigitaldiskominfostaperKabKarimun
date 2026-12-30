@@ -35,10 +35,7 @@ INSERT INTO `tb_menu` (`nama_menu`, `link`, `urutan`, `status`) VALUES
 
 ### 2. Akses Admin Panel
 
-Setelah login ke dashboard, Anda dapat mengakses halaman **Kelola Menu Website** melalui:
-
-- Sidebar menu: **Kelola Menu Website**
-- Atau langsung akses: `kelola_menu.php`
+Masuk lewat `admin_website_login.php`, lalu pilih **Menu** di sidebar, atau buka langsung `admin_website_menu.php`.
 
 ### 3. Fitur Admin Panel
 
@@ -50,14 +47,15 @@ Setelah login ke dashboard, Anda dapat mengakses halaman **Kelola Menu Website**
 - ✅ **Aktif/Nonaktif**: Kontrol tampilan menu dengan status aktif/nonaktif
 
 #### Cara Menggunakan:
-1. **Tambah Menu**: Klik tombol "Tambah Menu" → Isi form → Klik "Simpan"
-2. **Edit Menu**: Klik tombol edit (ikon pensil) → Ubah data → Klik "Update"
-3. **Hapus Menu**: Klik tombol hapus (ikon trash) → Konfirmasi → Klik "Hapus"
+1. **Tambah Menu**: Klik tombol "Tambah menu" → Isi form → Klik "Simpan"
+2. **Edit Menu**: Klik "Edit" → Ubah data → Klik "Simpan"
+3. **Hapus Menu**: Klik "Hapus" → Konfirmasi
 
 ### 4. Format Link Menu
 
 - **Anchor Link**: Gunakan `#` diikuti ID section (contoh: `#beranda`, `#profil`)
 - **Link Eksternal**: Gunakan URL lengkap (contoh: `https://example.com`)
+- Alamat dengan awalan lain (misalnya `javascript:`) ditolak
 
 ### 5. Catatan Penting
 

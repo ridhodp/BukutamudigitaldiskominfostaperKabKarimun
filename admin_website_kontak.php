@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 if (!isset($_SESSION['admin_website'])) {
     header("Location: admin_website_login.php");
@@ -51,117 +51,73 @@ $konten = [];
 while ($row = mysqli_fetch_assoc($query)) {
     $konten[$row['field']] = $row['konten'] ?: $row['judul'];
 }
+
+$judul_halaman = 'Kelola Kontak';
+$menu_aktif = 'admin_website_kontak.php';
+$panel = 'website';
+include 'partials/app_atas.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kelola Kontak - Admin Website</title>
-    <link rel="icon" href="img/diskominfotbk.jpg">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body { background-color: #f5f7fa; }
-        .navbar-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .sidebar { background: white; min-height: calc(100vh - 60px); box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-        .nav-link { color: #333; padding: 12px 20px; border-radius: 8px; margin-bottom: 5px; }
-        .nav-link:hover, .nav-link.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-        .card { border: none; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0 !important; }
-        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
-    </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="admin_website_dashboard.php">
-                <img src="img/diskominfotbk.jpg" alt="Logo" style="height: 40px; margin-right: 10px;">
-                Admin Panel Website
-            </a>
-            <div class="ms-auto d-flex align-items-center">
-                <span class="text-white"><i class="fas fa-user-circle me-2"></i><?php echo htmlspecialchars($_SESSION['admin_website_nama']); ?></span>
-            </div>
-        </div>
-    </nav>
-
-    <div class="container-fluid">
-        <div class="row">
-            <nav class="col-md-3 col-lg-2 sidebar p-3">
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="admin_website_dashboard.php"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_beranda.php"><i class="fas fa-home me-2"></i>Kelola Beranda</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_profil.php"><i class="fas fa-building me-2"></i>Kelola Profil</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_layanan.php"><i class="fas fa-concierge-bell me-2"></i>Kelola Layanan</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_galeri.php"><i class="fas fa-images me-2"></i>Kelola Galeri</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="admin_website_kontak.php"><i class="fas fa-phone me-2"></i>Kelola Kontak</a></li>
-                    <li class="nav-item"><a class="nav-link" href="profilweb.php" target="_blank"><i class="fas fa-globe me-2"></i>Lihat Website</a></li>
-                    <li class="nav-item"><a class="nav-link" href="admin_website_logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                </ul>
-            </nav>
-
-            <main class="col-md-9 col-lg-10 p-4">
-                <h2 class="fw-bold mb-4">Kelola Section Kontak</h2>
-
-                <?php if (isset($_GET['success'])): ?>
-                    <div class="alert alert-success alert-dismissible fade show">
-                        <i class="fas fa-check-circle me-2"></i>Konten kontak berhasil disimpan!
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                <?php endif; ?>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="fas fa-phone me-2"></i>Edit Konten Kontak</h5>
-                    </div>
-                    <div class="card-body">
-                        <form method="POST">
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Judul Section</label>
-                                    <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Informasi Kontak'); ?>">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Deskripsi Section</label>
-                                    <input type="text" class="form-control" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Hubungi kami untuk informasi lebih lanjut'); ?>">
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Alamat Kantor</label>
-                                <textarea class="form-control" name="alamat" rows="3"><?php echo htmlspecialchars($konten['alamat'] ?? 'Jl. Jend. Sudirman, Poros RT 004 RW 001
-Kelurahan Darussaalam, Kecamatan Meral Barat, Kabupaten Karimun
-Provinsi Kepulauan Riau'); ?></textarea>
-                                <small class="text-muted">Gunakan Enter untuk baris baru</small>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Email</label>
-                                    <input type="email" class="form-control" name="email" value="<?php echo htmlspecialchars($konten['email'] ?? 'diskominfostaper@karimunkab.go.id'); ?>">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold">Website</label>
-                                    <input type="url" class="form-control" name="website" value="<?php echo htmlspecialchars($konten['website'] ?? 'https://diskominfostaper.karimunkab.go.id'); ?>">
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold"><i class="fab fa-instagram me-2"></i>Instagram URL</label>
-                                    <input type="url" class="form-control" name="instagram" value="<?php echo htmlspecialchars($konten['instagram'] ?? 'https://www.instagram.com/diskominfo_karimun/'); ?>">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-bold"><i class="fab fa-youtube me-2"></i>YouTube URL</label>
-                                    <input type="url" class="form-control" name="youtube" value="<?php echo htmlspecialchars($konten['youtube'] ?? 'https://www.youtube.com/@DiskominfoKarimun'); ?>">
-                                </div>
-                            </div>
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Simpan Perubahan</button>
-                        </form>
-                    </div>
+            <div class="page-head">
+                <div>
+                    <h1>Kelola Kontak</h1>
                 </div>
-            </main>
-        </div>
-    </div>
+            </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                            <?php if (isset($_GET['success'])): ?>
+                                <div class="alert alert-success alert-dismissible fade show">
+                                    Konten kontak berhasil disimpan!
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                                </div>
+                            <?php endif; ?>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2>Edit Konten Kontak</h2>
+                                </div>
+                                <div class="card-body">
+                                    <form method="POST">
+                                        <?php echo csrf_field(); ?>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Judul</label>
+                                                <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Informasi Kontak'); ?>">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Deskripsi</label>
+                                                <input type="text" class="form-control" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Hubungi kami untuk informasi lebih lanjut'); ?>">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Alamat Kantor</label>
+                                            <textarea class="form-control" name="alamat" rows="3"><?php echo htmlspecialchars($konten['alamat'] ?? 'Jl. Jend. Sudirman, Poros RT 004 RW 001
+            Kelurahan Darussaalam, Kecamatan Meral Barat, Kabupaten Karimun
+            Provinsi Kepulauan Riau'); ?></textarea>
+                                            <small class="text-muted">Gunakan Enter untuk baris baru</small>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" class="form-control" name="email" value="<?php echo htmlspecialchars($konten['email'] ?? 'diskominfostaper@karimunkab.go.id'); ?>">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label">Website</label>
+                                                <input type="url" class="form-control" name="website" value="<?php echo htmlspecialchars($konten['website'] ?? 'https://diskominfostaper.karimunkab.go.id'); ?>">
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label"><i class="fab fa-instagram me-2"></i>Instagram URL</label>
+                                                <input type="url" class="form-control" name="instagram" value="<?php echo htmlspecialchars($konten['instagram'] ?? 'https://www.instagram.com/diskominfo_karimun/'); ?>">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label"><i class="fab fa-youtube me-2"></i>YouTube URL</label>
+                                                <input type="url" class="form-control" name="youtube" value="<?php echo htmlspecialchars($konten['youtube'] ?? 'https://www.youtube.com/@DiskominfoKarimun'); ?>">
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+                                    </form>
+                                </div>
+                            </div>
+<?php include 'partials/app_bawah.php'; ?>
 </body>
 </html>

@@ -1,13 +1,12 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
+include 'config/koneksi.php';
 
-// Pemeriksaan session admin website
+// Pemeriksaan session admin website (setelah koneksi.php menyegarkan sesi)
 if (!isset($_SESSION['admin_website'])) {
     header("Location: admin_website_login.php");
     exit();
 }
-
-include 'config/koneksi.php';
 
 $action = $_POST['action'] ?? '';
 

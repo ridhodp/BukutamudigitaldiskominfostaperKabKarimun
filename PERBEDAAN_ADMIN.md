@@ -11,7 +11,7 @@
 ### Fitur:
 - ✅ Kelola data tamu & instansi
 - ✅ Data laporan (mingguan, bulanan, tahunan)
-- ✅ Kelola user admin buku tamu
+- ✅ Kelola user: tambah, edit, hapus, dan atur level (Admin atau Petugas)
 - ✅ Statistik tamu dan instansi
 
 ### Akses:
@@ -33,7 +33,8 @@ http://localhost/Bukutamudigitaldiskominfo/login.php
 - ✅ Kelola menu website (tambah, edit, hapus)
 - ✅ Atur urutan menu
 - ✅ Aktif/nonaktif menu
-- ✅ Statistik menu
+- ✅ Kelola logo, foto depan, dan teks beranda
+- ✅ Kelola profil, layanan, galeri, dan kontak
 
 ### Akses:
 ```
@@ -110,7 +111,11 @@ $_SESSION['admin_website_email']
    - Jika login di admin buku tamu, tidak bisa langsung akses admin website
    - Harus login terpisah di `admin_website_login.php`
 
-3. **Logout terpisah**
+3. **Akun dibuat oleh admin**
+   - Tidak ada pendaftaran mandiri. Tambah akun lewat menu User Admin
+   - Setelah 5 kali salah password, login akun itu ditahan 15 menit
+
+4. **Logout terpisah**
    - Logout dari admin buku tamu tidak mempengaruhi admin website
    - Logout dari admin website tidak mempengaruhi admin buku tamu
 

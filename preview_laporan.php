@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Pemeriksaan session
 if (!isset($_SESSION['username'])) {
@@ -9,40 +9,7 @@ if (!isset($_SESSION['username'])) {
 
 include 'config/koneksi.php';
 
-// Determine report type
-$type = isset($_GET['type']) ? $_GET['type'] : 'minggu';
-$bidang = isset($_GET['bidang']) ? $_GET['bidang'] : '';
-$title = '';
-$query_filter = '';
-
-switch ($type) {
-    case 'minggu':
-        $title = 'Laporan Tamu Perminggu';
-        $minggu = isset($_GET['minggu']) ? $_GET['minggu'] : date('Y-W');
-        list($tahun_minggu, $nomor_minggu) = explode('-', $minggu);
-        $query_filter = "WHERE YEAR(tanggal) = $tahun_minggu AND WEEK(tanggal, 1) = $nomor_minggu";
-        break;
-    case 'bulan':
-        $title = 'Laporan Tamu Perbulan';
-        $bulan = isset($_GET['bulan']) ? $_GET['bulan'] : date('Y-m');
-        list($tahun_bulan, $nomor_bulan) = explode('-', $bulan);
-        $query_filter = "WHERE YEAR(tanggal) = $tahun_bulan AND MONTH(tanggal) = $nomor_bulan";
-        break;
-    case 'tahun':
-        $title = 'Laporan Tamu Pertahun';
-        $tahun = isset($_GET['tahun']) ? $_GET['tahun'] : date('Y');
-        $query_filter = "WHERE YEAR(tanggal) = $tahun";
-        break;
-    default:
-        $title = 'Laporan Tamu Perminggu';
-        $query_filter = "WHERE YEARWEEK(tanggal, 1) = YEARWEEK(CURDATE(), 1)";
-        break;
-}
-
-// Add bidang filter if selected
-if (!empty($bidang)) {
-    $query_filter .= " AND bidang = '" . mysqli_real_escape_string($koneksi, $bidang) . "'";
-}
+include 'config/filter_laporan.php';
 
 // Handle PDF generation
 if (isset($_GET['generate_pdf'])) {
@@ -51,7 +18,7 @@ if (isset($_GET['generate_pdf'])) {
         require_once 'vendor/autoload.php';
         $options = new \Dompdf\Options();
         $options->set('isHtml5ParserEnabled', true);
-        $options->set('isRemoteEnabled', true);
+        $options->set('isRemoteEnabled', false);
 
         $dompdf = new \Dompdf\Dompdf($options);
     } else {
@@ -149,7 +116,7 @@ if (isset($_GET['generate_pdf'])) {
             <h3><?php echo $title; ?></h3>
         </div>
         <div class="info">
-            <p>Laporan: <?php echo ($type == 'tahun') ? $tahun : (($type == 'bulan') ? date('F Y', strtotime($tahun_bulan . '-' . $nomor_bulan . '-01')) : (($type == 'minggu') ? "Minggu $nomor_minggu Tahun $tahun_minggu" : date('F Y'))); ?><?php echo (!empty($bidang)) ? " - Bidang: $bidang" : ''; ?></p>
+            <p>Laporan: <?php echo ($type == 'tahun') ? $tahun : (($type == 'bulan') ? date('F Y', strtotime($tahun_bulan . '-' . $nomor_bulan . '-01')) : (($type == 'minggu') ? "Minggu $nomor_minggu Tahun $tahun_minggu" : date('F Y'))); ?><?php echo (!empty($bidang)) ? " - Bidang: " . htmlspecialchars($bidang) : ''; ?></p>
             <p>Dicetak pada: <?php date_default_timezone_set('Asia/Jakarta'); echo date('d-m-Y H:i:s'); ?></p>
         </div>
 
@@ -167,10 +134,11 @@ if (isset($_GET['generate_pdf'])) {
             </thead>
             <tbody>
                 <?php
-                $query = mysqli_query($koneksi, "SELECT * FROM tb_tamu $query_filter ORDER BY tanggal DESC");
+                $query = db_query($koneksi, "SELECT * FROM tb_tamu $query_filter ORDER BY tanggal DESC", $param_filter);
                 $no = 1;
                 $hasData = false;
                 while ($data = mysqli_fetch_array($query)) {
+                    $data = array_map(fn($isi) => htmlspecialchars((string) $isi), $data);
                     $hasData = true;
                     echo "<tr>
                         <td>{$no}</td>
@@ -229,78 +197,32 @@ if (isset($_GET['generate_pdf'])) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Preview Laporan</title>
     <link rel="icon" href="img/diskominfotbk.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #000;
-            padding-bottom: 10px;
-        }
-        .header h2 {
-            color: #000;
-            margin: 0;
-        }
-        .header h3 {
-            color: #666;
-            margin: 5px 0;
-        }
-        .info {
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: 14px;
-            color: #666;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        th, td {
-            border: 1px solid #000;
-            padding: 10px;
-            text-align: left;
-        }
-        th {
-            background-color: #f8f9fa;
-            font-weight: bold;
-            text-align: center;
-        }
-        td {
-            text-align: center;
-        }
-        td:nth-child(3), td:nth-child(4), td:nth-child(5) {
-            text-align: left;
-        }
-        .btn-container {
-            text-align: center;
-            margin-top: 20px;
-        }
-    </style>
+    <link href="css/app.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
+    <div class="laporan-aksi">
+        <a href="data_laporan.php?type=<?php echo $type; ?><?php echo ($type == 'minggu') ? '&minggu=' . $minggu : (($type == 'bulan') ? '&bulan=' . $bulan : (($type == 'tahun') ? '&tahun=' . $tahun : '')); ?><?php echo (!empty($bidang)) ? '&bidang=' . urlencode($bidang) : ''; ?>" class="btn btn-outline-secondary">Kembali</a>
+        <a href="preview_laporan.php?type=<?php echo $type; ?><?php echo ($type == 'minggu') ? '&minggu=' . $minggu : (($type == 'bulan') ? '&bulan=' . $bulan : (($type == 'tahun') ? '&tahun=' . $tahun : '')); ?><?php echo (!empty($bidang)) ? '&bidang=' . urlencode($bidang) : ''; ?>&generate_pdf=1" class="btn btn-primary">Unduh PDF</a>
+    </div>
+    <div class="laporan">
         <div class="header">
-            <h2>Buku Tamu Diskominfo Kabupaten Karimun</h2>
-            <h3><?php echo $title; ?></h3>
+            <h1>Buku Tamu Diskominfo Kabupaten Karimun</h1>
+            <p><?php echo $title; ?></p>
         </div>
         <div class="info">
-            <p>Laporan: <?php echo ($type == 'tahun') ? $tahun : (($type == 'bulan') ? date('F Y', strtotime($tahun_bulan . '-' . $nomor_bulan . '-01')) : (($type == 'minggu') ? "Minggu $nomor_minggu Tahun $tahun_minggu" : date('F Y'))); ?><?php echo (!empty($bidang)) ? " - Bidang: $bidang" : ''; ?></p>
+            <p>Laporan: <?php echo ($type == 'tahun') ? $tahun : (($type == 'bulan') ? date('F Y', strtotime($tahun_bulan . '-' . $nomor_bulan . '-01')) : (($type == 'minggu') ? "Minggu $nomor_minggu Tahun $tahun_minggu" : date('F Y'))); ?><?php echo (!empty($bidang)) ? " - Bidang: " . htmlspecialchars($bidang) : ''; ?></p>
             <p>Preview tanggal: <?php date_default_timezone_set('Asia/Jakarta'); echo date('d-m-Y H:i:s'); ?></p>
         </div>
 
-        <table>
+        <div class="table-responsive" tabindex="0">
+        <table class="table table-bordered">
             <thead>
                 <tr>
                     <th>No</th>
@@ -314,10 +236,11 @@ if (isset($_GET['generate_pdf'])) {
             </thead>
             <tbody>
                 <?php
-                $query = mysqli_query($koneksi, "SELECT * FROM tb_tamu $query_filter ORDER BY tanggal DESC");
+                $query = db_query($koneksi, "SELECT * FROM tb_tamu $query_filter ORDER BY tanggal DESC", $param_filter);
                 $no = 1;
                 $hasData = false;
                 while ($data = mysqli_fetch_array($query)) {
+                    $data = array_map(fn($isi) => htmlspecialchars((string) $isi), $data);
                     $hasData = true;
                     echo "<tr>
                         <td>{$no}</td>
@@ -336,18 +259,9 @@ if (isset($_GET['generate_pdf'])) {
                 ?>
             </tbody>
         </table>
-
-        <div class="btn-container">
-            <a href="preview_laporan.php?type=<?php echo $type; ?><?php echo ($type == 'minggu') ? '&minggu=' . $minggu : (($type == 'bulan') ? '&bulan=' . $bulan : (($type == 'tahun') ? '&tahun=' . $tahun : '')); ?><?php echo (!empty($bidang)) ? '&bidang=' . urlencode($bidang) : ''; ?>&generate_pdf=1" class="btn btn-success">
-                <i class="fas fa-download"></i> Print PDF
-            </a>
-            <a href="data_laporan.php?type=<?php echo $type; ?><?php echo ($type == 'minggu') ? '&minggu=' . $minggu : (($type == 'bulan') ? '&bulan=' . $bulan : (($type == 'tahun') ? '&tahun=' . $tahun : '')); ?><?php echo (!empty($bidang)) ? '&bidang=' . urlencode($bidang) : ''; ?>" class="btn btn-secondary ms-2">
-                <i class="fas fa-arrow-left"></i> Kembali
-            </a>
         </div>
+
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

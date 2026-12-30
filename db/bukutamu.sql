@@ -50,7 +50,7 @@ INSERT INTO `tb_tamu` (`id`, `tanggal`, `nama`, `alamat`, `instansi`, `tujuan`, 
 --
 CREATE TABLE `user` (
   `username` varchar(25) NOT NULL,
-  `paswd` varchar(50) NOT NULL,
+  `paswd` varchar(255) NOT NULL,
   `email` varchar(50) NOT NULL,
   `nama` varchar(50) NOT NULL,
   `level` int(1) NOT NULL,
@@ -63,12 +63,9 @@ CREATE TABLE `user` (
 -- Dumping data untuk tabel `user`
 --
 --
+-- Akun awal: username admin, password admin12345. Ganti password ini segera setelah masuk.
 INSERT INTO `user` (`username`, `paswd`, `email`, `nama`, `level`, `ket`, `foto_profil`) VALUES
-('admin', '21232f297a57a5a743894a0e4a801fc3', 'adminstaper@gmail.com', 'Admin Staper', 1, 'Staff Staper', 'uploads/1760579530_mrridho.jpeg'),
-('adminbktamu', '7488e331b8b64e5794da3fa4eb10ad5d', '2200018201@webmail.uad.ac.id', 'adminbktamu', 1, 'Staff Staper', NULL),
-('adminbktm1', '7488e331b8b64e5794da3fa4eb10ad5d', 'adminbukutamu@gmail.com', 'adminbktm1', 1, 'Staff Staper', NULL),
-('adminstaper1', '7488e331b8b64e5794da3fa4eb10ad5d', 'ridhopakpahan@gmail.com', 'adminstaper1', 1, 'Staff Staper', NULL),
-('Hadiadmin', '1c3a6a97a81f0b5123d9925776724f34', 'hadiadmin@gmail.com', 'Hadi Khairullah', 1, 'Staff staper', 'uploads/1760877633_SWOT KWU.png');
+('admin', '$2y$10$dHb/ifccrpJYM4U96q.Qx.iRtPWuqmgi4PzeNj0QYt2j29ONzTgmy', 'admin@contoh.id', 'Admin', 1, 'Administrator', NULL);
 
 -- --------------------------------------------------------
 --

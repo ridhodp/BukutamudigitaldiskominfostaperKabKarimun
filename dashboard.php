@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Pemeriksaan session
 if (!isset($_SESSION['username'])) {
@@ -7,302 +7,139 @@ if (!isset($_SESSION['username'])) {
     exit();
 }
 
-// Fetch counts from database
 include 'config/koneksi.php';
-$query_tamu = mysqli_query($koneksi, "SELECT COUNT(*) as jumlah_tamu FROM tb_tamu");
-$data_tamu = mysqli_fetch_assoc($query_tamu);
-$jumlah_tamu = $data_tamu['jumlah_tamu'];
 
-$query_instansi = mysqli_query($koneksi, "SELECT COUNT(*) as jumlah_instansi FROM tb_tamu");
-$data_instansi = mysqli_fetch_assoc($query_instansi);
-$jumlah_instansi = $data_instansi['jumlah_instansi'];
-
-// Fetch current user data
+// Ambil data user yang sedang login
 $username = $_SESSION['username'];
-$query = mysqli_query($koneksi, "SELECT * FROM user WHERE username = '$username'");
-$user = mysqli_fetch_assoc($query);
+$user = mysqli_fetch_assoc(db_query($koneksi, 'SELECT * FROM user WHERE username = ?', [$username]));
 if ($user) {
     $_SESSION['foto_profil'] = $user['foto_profil'];
 } else {
-    // Handle case where user is not found
-    header("Location: login.php");
+    // Akun sudah dihapus: akhiri sesinya
+    header("Location: logout.php");
     exit();
 }
 
-// Handle form submission
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $nama = mysqli_real_escape_string($koneksi, $_POST['nama']);
-    $email = mysqli_real_escape_string($koneksi, $_POST['email']);
-    $ket = mysqli_real_escape_string($koneksi, $_POST['ket']);
+// Ringkasan kunjungan. Tanggal di masa depan (salah ketik) tidak ikut dihitung di grafik.
+$ringkasan = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT
+    COUNT(*) AS total,
+    COUNT(DISTINCT NULLIF(TRIM(instansi), '')) AS instansi,
+    COALESCE(SUM(tanggal = CURDATE()), 0) AS hari_ini,
+    MAX(IF(tanggal <= CURDATE(), tanggal, NULL)) AS terakhir
+    FROM tb_tamu"));
 
-    // Handle file upload for foto_profil
-    $foto_profil = isset($user['foto_profil']) ? $user['foto_profil'] : '';
-    if (isset($_FILES['foto_profil']) && $_FILES['foto_profil']['error'] == 0) {
-        $target_dir = "uploads/";
-        $target_file = $target_dir . time() . "_" . basename($_FILES["foto_profil"]["name"]);
-        $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-
-        // Check if image file is a actual image or fake image
-        $check = getimagesize($_FILES["foto_profil"]["tmp_name"]);
-        // Hanya terima file gambar asli (mencegah upload skrip .php).
-        if ($check !== false && in_array($imageFileType, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-            if (move_uploaded_file($_FILES["foto_profil"]["tmp_name"], $target_file)) {
-                $foto_profil = $target_file;
-            }
-        }
-    }
-
-    // Update user data
-    $update_query = "UPDATE user SET nama = '$nama', email = '$email', ket = '$ket'" . ($foto_profil ? ", foto_profil = '$foto_profil'" : "") . " WHERE username = '$username'";
-    if (mysqli_query($koneksi, $update_query)) {
-        // Update session variables
-        $_SESSION['email'] = $email;
-        $_SESSION['nama'] = $nama;
-        $_SESSION['foto_profil'] = $foto_profil;
-        $success = "Profile updated successfully!";
-        // Refresh user data
-        $query = mysqli_query($koneksi, "SELECT * FROM user WHERE username = '$username'");
-        $user = mysqli_fetch_assoc($query);
-    } else {
-        $error = "Error updating profile: " . mysqli_error($koneksi);
-    }
+// Enam bulan sampai bulan kunjungan terakhir; bulan tanpa tamu tetap tampil dengan nilai 0.
+$nama_bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+$bulan_akhir = new DateTime(substr($ringkasan['terakhir'] ?? date('Y-m-d'), 0, 7) . '-01');
+$per_bulan = [];
+for ($i = 5; $i >= 0; $i--) {
+    $per_bulan[(clone $bulan_akhir)->modify("-$i month")->format('Y-m')] = 0;
 }
-?>
+$hasil = db_query($koneksi, "SELECT DATE_FORMAT(tanggal, '%Y-%m') AS bulan, COUNT(*) AS jumlah FROM tb_tamu WHERE tanggal >= ? AND tanggal <= CURDATE() GROUP BY bulan", [array_key_first($per_bulan) . '-01']);
+while ($baris = mysqli_fetch_assoc($hasil)) {
+    $per_bulan[$baris['bulan']] = (int) $baris['jumlah'];
+}
+$maks_bulan = max(1, max($per_bulan));
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-    <link rel="icon" href="img/diskominfotbk.jpg">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="css/dashboard.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-1">
-        <div class="container-fluid d-flex justify-content-between px-3">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="#" style="margin-left: 20px;">
-                <div class="d-flex flex-column align-items-center">
-                    <img src="img/diskominfotbk.jpg" alt="Logo Staper" style="height: 40px; margin-bottom: 5px;">
-                    <button class="btn btn-link text-white d-md-none p-0" type="button" onclick="toggleSidebar()" style="font-size: 12px;">
-                        <i class="fas fa-bars me-1"></i>Menu
-                    </button>
-                </div>
-                <span class="ms-3">Buku Tamu Diskominfo Kabupaten Karimun</span>
-            </a>
-            <div class="d-flex align-items-center ms-auto me-3">
-                <div class="search-container me-4">
-                    <input class="form-control" type="search" placeholder="Pencarian..." aria-label="Search" style="width: 250px;">
-                    <i class="fas fa-search search-icon"></i>
-                </div>
-                <div class="dropdown">
-                    <button class="btn btn-link text-white" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-user-circle fa-lg"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" href="profilweb.php"><i class="fas fa-globe me-2"></i>Kembali Ke Halaman Profil WEB</a></li>
-                        <li><a class="dropdown-item" href="logout.php"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
-                    </ul>
+function label_bulan($bulan, $nama_bulan)
+{
+    return $nama_bulan[(int) substr($bulan, 5, 2) - 1] . ' ' . substr($bulan, 0, 4);
+}
+$bulan_terakhir = array_key_last($per_bulan);
+$label_terakhir = $bulan_terakhir === date('Y-m') ? 'Tamu bulan ini' : 'Tamu ' . label_bulan($bulan_terakhir, $nama_bulan);
+
+$per_bidang = mysqli_fetch_all(mysqli_query($koneksi, "SELECT bidang, COUNT(*) AS jumlah FROM tb_tamu WHERE bidang != '' GROUP BY bidang ORDER BY jumlah DESC, bidang"), MYSQLI_ASSOC);
+$maks_bidang = max([1, ...array_map('intval', array_column($per_bidang, 'jumlah'))]);
+
+$tamu_terbaru = mysqli_fetch_all(mysqli_query($koneksi, 'SELECT * FROM tb_tamu ORDER BY tanggal DESC, id DESC LIMIT 5'), MYSQLI_ASSOC);
+
+$judul_halaman = 'Dashboard';
+$menu_aktif = 'dashboard.php';
+include 'partials/app_atas.php';
+?>
+            <div class="page-head">
+                <div>
+                    <h1>Dashboard</h1>
                 </div>
             </div>
-        </div>
-    </nav>
 
-    <div class="container-fluid p-0">
-        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-        <div class="row g-0">
-            <!-- Sidebar -->
-            <nav id="sidebar" class="col-md-2 d-none d-md-block sidebar p-3">
-                <div class="user-info text-center mb-4 position-relative">
-                    <div class="position-relative d-inline-block">
-                        <?php if (isset($_SESSION['foto_profil']) && !empty($_SESSION['foto_profil'])): ?>
-                            <img src="<?php echo $_SESSION['foto_profil']; ?>" alt="Profile Picture" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#profileModal">
-                        <?php else: ?>
-                            <i class="fas fa-user-circle fa-3x mb-2" style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#profileModal"></i>
-                        <?php endif; ?>
-                        <button class="btn btn-sm btn-outline-primary position-absolute top-0 end-0 rounded-circle p-1" onclick="showEditProfile()" title="Edit Profile" style="width: 24px; height: 24px; font-size: 10px;">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                    </div>
-                    <p class="mb-1 fw-bold"><?php echo $_SESSION['username']; ?></p>
-                    <p class="mb-0 small"><?php echo $_SESSION['email']; ?></p>
-                </div>
-                <ul class="nav flex-column">
-                    <li class="nav-item mb-2">
-                        <a class="nav-link active" href="dashboard.php"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
-                    </li>
-                    <li class="nav-item mb-2">
-                        <a class="nav-link" href="#dataMasterSubmenu" data-bs-toggle="collapse" data-bs-target="#dataMasterSubmenu" aria-expanded="false">
-                            <i class="fas fa-database me-2"></i>Data Master <span class="caret"></span>
-                        </a>
-                        <ul class="collapse nav flex-column ms-3" id="dataMasterSubmenu">
-                            <li class="nav-item mb-2">
-                                <a class="nav-link" href="data_tamu.php">Data Tamu & Instansi</a>
+            <div class="stats">
+                <div><span>Tamu hari ini</span><strong><?php echo $ringkasan['hari_ini']; ?></strong></div>
+                <div><span><?php echo $label_terakhir; ?></span><strong><?php echo $per_bulan[$bulan_terakhir]; ?></strong></div>
+                <div><span>Total tamu</span><strong><?php echo $ringkasan['total']; ?></strong></div>
+                <div><span>Instansi</span><strong><?php echo $ringkasan['instansi']; ?></strong></div>
+            </div>
+
+            <div class="dash-grid">
+                <section class="card">
+                    <div class="card-header"><h2>Tamu per bulan</h2></div>
+                    <div class="card-body">
+                        <ol class="kolom">
+                            <?php foreach ($per_bulan as $bulan => $jumlah): $label = label_bulan($bulan, $nama_bulan); ?>
+                            <li>
+                                <a href="data_laporan.php?type=bulan&amp;bulan=<?php echo $bulan; ?>&amp;bidang=" title="Buka laporan <?php echo $label; ?>" aria-label="<?php echo "$label: $jumlah tamu, buka laporan"; ?>">
+                                    <span class="kolom-area"><b><?php echo $jumlah; ?></b><i style="height: <?php echo round($jumlah / $maks_bulan * 86, 1); ?>%"></i></span>
+                                    <span class="kolom-label"><?php echo str_replace(' ', '<br>', $label); ?></span>
+                                </a>
                             </li>
+                            <?php endforeach; ?>
+                        </ol>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-header"><h2>Bidang yang dituju</h2></div>
+                    <div class="card-body">
+                        <?php if (!$per_bidang): ?>
+                            <p class="mb-0">Belum ada data.</p>
+                        <?php endif; ?>
+                        <ul class="batang">
+                            <?php foreach ($per_bidang as $baris): ?>
+                            <li>
+                                <span><?php echo htmlspecialchars(preg_replace('/^Bidang\s+/', '', $baris['bidang'])); ?></span>
+                                <b><?php echo $baris['jumlah']; ?></b>
+                                <i style="width: <?php echo round($baris['jumlah'] / $maks_bidang * 100, 1); ?>%"></i>
+                            </li>
+                            <?php endforeach; ?>
                         </ul>
-                    </li>
-                    <li class="nav-item mb-2">
-                        <a class="nav-link" href="data_laporan.php"><i class="fas fa-file-alt me-2"></i>Data Laporan</a>
-                    </li>
-                    <li class="nav-item mb-2">
-                        <a class="nav-link" href="data_user.php"><i class="fas fa-user me-2"></i>Data User Admin</a>
-                    </li>
-                </ul>
-            </nav>
-
-            <!-- Main Content -->
-            <main class="col-md-10 ms-sm-auto px-4">
-
-                <!-- Dashboard Content -->
-                <div class="content-header">
-                    <h1 class="fw-bold mb-0">Dashboard</h1>
-                    <p class="mb-0 text-muted">Halaman Dashboard</p>
-                </div>
-
-                <!-- Edit Profile Section -->
-                <div id="editProfileSection" class="row" style="display: none;">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0"><i class="fas fa-edit me-2"></i>Edit Profile</h5>
-                            </div>
-                            <div class="card-body">
-                                <?php if (isset($success)): ?>
-                                    <div class="alert alert-success"><?php echo $success; ?></div>
-                                <?php endif; ?>
-                                <?php if (isset($error)): ?>
-                                    <div class="alert alert-danger"><?php echo $error; ?></div>
-                                <?php endif; ?>
-
-                                <form method="POST" enctype="multipart/form-data">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="nama" class="form-label">Nama</label>
-                                                <input type="text" class="form-control" id="nama" name="nama" value="<?php echo htmlspecialchars($user['nama']); ?>" required>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label for="email" class="form-label">Email</label>
-                                                <input type="email" class="form-control" id="email" name="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="ket" class="form-label">Posisi Di Bidang</label>
-                                        <input type="text" class="form-control" id="ket" name="ket" value="<?php echo htmlspecialchars($user['ket']); ?>" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="foto_profil" class="form-label">Foto Profil</label>
-                                        <input type="file" class="form-control" id="foto_profil" name="foto_profil" accept="image/*">
-                                        <?php if (isset($user['foto_profil']) && $user['foto_profil']): ?>
-                                            <div class="mt-2">
-                                                <img src="<?php echo $user['foto_profil']; ?>" alt="Current Profile Picture" class="img-thumbnail" style="max-width: 150px;">
-                                                <small class="text-muted d-block mt-1">Foto profil saat ini</small>
-                                            </div>
-                                        <?php endif; ?>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-2"></i>Update Profile</button>
-                                    <button type="button" class="btn btn-secondary" onclick="hideEditProfile()"><i class="fas fa-times me-2"></i>Cancel</button>
-                                </form>
-                            </div>
-                        </div>
                     </div>
-                </div>
+                </section>
+            </div>
 
-                <!-- Dashboard Content -->
-                <div id="dashboardContent">
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <div class="card-custom">
-                                <h5 class="fw-bold">DATA TAMU</h5>
-                                <i class="fas fa-users card-icon"></i>
-                                <div class="card-number"><?php echo $jumlah_tamu; ?></div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 mb-4">
-                            <div class="card-custom">
-                                <h5 class="fw-bold">DATA INSTANSI</h5>
-                                <i class="fas fa-briefcase card-icon"></i>
-                                <div class="card-number"><?php echo $jumlah_instansi; ?></div>
-                            </div>
-                        </div>
-                    </div>
+            <section class="card">
+                <div class="card-header card-header-link">
+                    <h2>Tamu terbaru</h2>
+                    <a href="data_tamu.php">Lihat semua</a>
                 </div>
-
-            </main>
-        </div>
-    </div>
-
-    <!-- Modal for Profile Picture -->
-    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="profileModalLabel">Foto Profil</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <?php if (isset($_SESSION['foto_profil']) && !empty($_SESSION['foto_profil'])): ?>
-                        <img src="<?php echo $_SESSION['foto_profil']; ?>" alt="Profile Picture" class="img-fluid rounded" style="max-width: 100%; max-height: 400px;">
+                <div class="card-body">
+                    <?php if (!$tamu_terbaru): ?>
+                        <p class="mb-0">Belum ada tamu yang dicatat.</p>
                     <?php else: ?>
-                        <i class="fas fa-user-circle fa-5x text-muted"></i>
-                        <p class="mt-3 text-muted">Tidak ada foto profil</p>
+                    <table class="table table-stack table-akhir">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama</th>
+                                <th>Instansi</th>
+                                <th>Keperluan</th>
+                                <th>Bidang</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($tamu_terbaru as $tamu): ?>
+                            <tr>
+                                <td class="nowrap" data-label="Tanggal"><?php echo (int) substr($tamu['tanggal'], 8, 2) . ' ' . label_bulan($tamu['tanggal'], $nama_bulan); ?></td>
+                                <td data-label="Nama"><?php echo htmlspecialchars($tamu['nama']); ?></td>
+                                <td data-label="Instansi"><?php echo htmlspecialchars($tamu['instansi']); ?></td>
+                                <td data-label="Keperluan"><?php echo htmlspecialchars($tamu['tujuan']); ?></td>
+                                <td data-label="Bidang"><?php echo htmlspecialchars($tamu['bidang']); ?></td>
+                            </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
                     <?php endif; ?>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        function showEditProfile() {
-            document.getElementById('dashboardContent').style.display = 'none';
-            document.getElementById('editProfileSection').style.display = 'block';
-            // Update active nav link
-            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-            event.target.classList.add('active');
-        }
-
-        function hideEditProfile() {
-            document.getElementById('editProfileSection').style.display = 'none';
-            document.getElementById('dashboardContent').style.display = 'block';
-            // Reset active nav link to dashboard
-            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-            document.querySelector('a[href="dashboard.php"]').classList.add('active');
-        }
-
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            const isHidden = sidebar.classList.contains('d-none');
-
-            if (window.innerWidth <= 767.98) {
-                // Mobile behavior
-                if (isHidden) {
-                    sidebar.classList.remove('d-none');
-                    sidebar.classList.add('d-block', 'show');
-                    overlay.classList.add('show');
-                } else {
-                    sidebar.classList.remove('d-block', 'show');
-                    sidebar.classList.add('d-none');
-                    overlay.classList.remove('show');
-                }
-            } else {
-                // Desktop behavior
-                if (isHidden) {
-                    sidebar.classList.remove('d-none');
-                    sidebar.classList.add('d-block');
-                } else {
-                    sidebar.classList.remove('d-block');
-                    sidebar.classList.add('d-none');
-                }
-            }
-        }
-    </script>
+            </section>
+<?php include 'partials/app_bawah.php'; ?>
 </body>
 </html>
