@@ -1,0 +1,99 @@
+<?php
+// Dimuat paling awal oleh halaman yang memakai sesi: sesi, CSRF, hak akses, query, password, unggahan.
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
+    ]);
+    session_start();
+}
+if (empty($_SESSION['csrf'])) {
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+
+/** Kolom tersembunyi yang wajib ada di setiap <form method="POST">. */
+function csrf_field()
+{
+    return '<input type="hidden" name="csrf" value="' . $_SESSION['csrf'] . '">';
+}
+
+// Semua POST dari pengguna yang sudah login harus berasal dari formulir aplikasi ini.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+    && (isset($_SESSION['username']) || isset($_SESSION['admin_website']))
+    && !hash_equals($_SESSION['csrf'], is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : '')) {
+    http_response_code(403);
+    exit('Permintaan ditolak. Muat ulang halaman sebelumnya lalu coba lagi.');
+}
+
+/** Hanya untuk admin (level 1). Pendaftar baru berlevel 2. */
+function wajib_admin()
+{
+    if (($_SESSION['level'] ?? 0) != 1) {
+        header('Location: dashboard.php');
+        exit();
+    }
+}
+
+/** Halaman yang mengubah data tidak boleh dibuka lewat tautan. */
+function wajib_post($kembali)
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header("Location: $kembali");
+        exit();
+    }
+}
+
+/** Query dengan parameter terpisah (?), aman dari SQL injection. */
+function db_query($koneksi, $sql, array $param = [])
+{
+    $stmt = mysqli_prepare($koneksi, $sql);
+    if ($param) {
+        mysqli_stmt_bind_param($stmt, str_repeat('s', count($param)), ...$param);
+    }
+    mysqli_stmt_execute($stmt);
+    $hasil = mysqli_stmt_get_result($stmt);
+    return $hasil === false ? true : $hasil;
+}
+
+/** Simpan password dengan password_hash(); kolom lama varchar(50) diperlebar bila perlu. */
+function simpan_password($koneksi, $username, $password)
+{
+    $kolom = mysqli_fetch_assoc(mysqli_query($koneksi, "SHOW COLUMNS FROM user LIKE 'paswd'"));
+    if (preg_match('/^varchar\((\d+)\)/i', $kolom['Type'], $m) && $m[1] < 255) {
+        mysqli_query($koneksi, 'ALTER TABLE user MODIFY paswd varchar(255) NOT NULL');
+    }
+    db_query($koneksi, 'UPDATE user SET paswd = ? WHERE username = ?', [password_hash($password, PASSWORD_DEFAULT), $username]);
+}
+
+/** Cek password. Hash MD5 lama tetap diterima dan langsung diganti dengan yang kuat. */
+function cek_password($koneksi, $user, $password)
+{
+    if (!$user) {
+        return false;
+    }
+    if (preg_match('/^[a-f0-9]{32}$/i', $user['paswd'])) {
+        if (!hash_equals(strtolower($user['paswd']), md5($password))) {
+            return false;
+        }
+        simpan_password($koneksi, $user['username'], $password);
+        return true;
+    }
+    return password_verify($password, $user['paswd']);
+}
+
+/** Simpan gambar unggahan dengan nama acak. Mengembalikan path, atau null bila bukan gambar. */
+function simpan_gambar($file, $folder)
+{
+    $jenis = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp'];
+    if (!$file || $file['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    $info = @getimagesize($file['tmp_name']);
+    if (!$info || !isset($jenis[$info[2]])) {
+        return null;
+    }
+    $tujuan = $folder . '/' . time() . '_' . bin2hex(random_bytes(6)) . '.' . $jenis[$info[2]];
+    return move_uploaded_file($file['tmp_name'], $tujuan) ? $tujuan : null;
+}

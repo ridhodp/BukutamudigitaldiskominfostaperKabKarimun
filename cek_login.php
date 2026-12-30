@@ -1,24 +1,17 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Ambil data dari form login
-$user = $_POST['user'];
-$pwd = $_POST['pwd'];
-$pwd_enkripsi = md5($pwd);
+$user = $_POST['user'] ?? '';
+$pwd = $_POST['pwd'] ?? '';
 
 // Baca data ke database
 include 'config/koneksi.php';
-// Prepared statement: input login tidak lagi disisipkan langsung ke query (anti SQL injection).
-$stmt = mysqli_prepare($koneksi, "SELECT * FROM user WHERE username = ? AND paswd = ?") or die("SQL Login Error");
-mysqli_stmt_bind_param($stmt, "ss", $user, $pwd_enkripsi);
-mysqli_stmt_execute($stmt);
-$query = mysqli_stmt_get_result($stmt);
-$jumlahdata = mysqli_num_rows($query);
+$data = mysqli_fetch_array(db_query($koneksi, 'SELECT * FROM user WHERE username = ?', [$user]));
 
-if ($jumlahdata > 0) {
-    $data = mysqli_fetch_array($query);
+if (cek_password($koneksi, $data, $pwd)) {
     session_regenerate_id(true);
-    $_SESSION['username'] = $user;
+    $_SESSION['username'] = $data['username'];
     $_SESSION['idsesi'] = session_id();
     $_SESSION['level'] = $data['level'];
     $_SESSION['nama'] = $data['nama'];

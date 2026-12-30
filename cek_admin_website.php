@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once 'config/keamanan.php';
 
 // Ambil data dari form login
 $username = $_POST['username'] ?? '';
@@ -9,15 +9,9 @@ $password = $_POST['password'] ?? '';
 include 'config/koneksi.php';
 
 // Cek apakah ada user dengan level admin (level 1)
-$password_hash = md5($password);
-// Prepared statement: input login tidak lagi disisipkan langsung ke query (anti SQL injection).
-$stmt = mysqli_prepare($koneksi, "SELECT * FROM user WHERE username = ? AND paswd = ? AND level = 1");
-mysqli_stmt_bind_param($stmt, "ss", $username, $password_hash);
-mysqli_stmt_execute($stmt);
-$query = mysqli_stmt_get_result($stmt);
+$data = mysqli_fetch_array(db_query($koneksi, 'SELECT * FROM user WHERE username = ? AND level = 1', [$username]));
 
-if (mysqli_num_rows($query) > 0) {
-    $data = mysqli_fetch_array($query);
+if (cek_password($koneksi, $data, $password)) {
     session_regenerate_id(true);
     // Set session khusus admin website
     $_SESSION['admin_website'] = true;

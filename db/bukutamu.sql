@@ -50,7 +50,7 @@ INSERT INTO `tb_tamu` (`id`, `tanggal`, `nama`, `alamat`, `instansi`, `tujuan`, 
 --
 CREATE TABLE `user` (
   `username` varchar(25) NOT NULL,
-  `paswd` varchar(50) NOT NULL,
+  `paswd` varchar(255) NOT NULL,
   `email` varchar(50) NOT NULL,
   `nama` varchar(50) NOT NULL,
   `level` int(1) NOT NULL,
