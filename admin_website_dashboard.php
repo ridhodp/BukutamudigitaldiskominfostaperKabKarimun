@@ -110,6 +110,16 @@ include 'partials/app_atas.php';
 
             <section class="card">
                 <div class="card-header card-header-link">
+                    <h2>Menu</h2>
+                    <a href="admin_website_menu.php">Kelola menu</a>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><?php echo htmlspecialchars(implode(', ', array_column(array_filter($menu, $aktif), 'nama_menu')) ?: 'Belum ada menu yang ditampilkan.'); ?></p>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header card-header-link">
                     <h2>Teks beranda</h2>
                     <a href="admin_website_beranda.php">Ubah beranda</a>
                 </div>

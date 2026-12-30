@@ -6,9 +6,8 @@ if (!isset($_SESSION['username'])) {
     header("Location: login.php");
     exit();
 }
-wajib_admin();
-
 include 'config/koneksi.php';
+wajib_admin();
 
 // Ambil data user berdasarkan ID
 $id = $_GET['id'] ?? '';
@@ -18,16 +17,27 @@ if (!$data) {
     exit();
 }
 
+// Level akun sendiri tidak bisa diubah, supaya selalu ada admin yang tersisa.
+$akun_sendiri = strcasecmp($data['username'], $_SESSION['username']) === 0;
+
 // Proses form submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $username = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $ket = trim($_POST['ket'] ?? '');
 
+    $level = $akun_sendiri ? $data['level'] : (($_POST['level'] ?? $data['level']) == 1 ? 1 : 2);
+
     try {
-        db_query($koneksi, 'UPDATE user SET username = ?, email = ?, ket = ? WHERE username = ?', [$username, $email, $ket, $data['username']]);
+        if ($username === '' || $email === '') {
+            throw new mysqli_sql_exception('Isian kosong');
+        }
+        db_query($koneksi, 'UPDATE user SET username = ?, email = ?, ket = ?, level = ? WHERE username = ?', [$username, $email, $ket, $level, $data['username']]);
         // Admin yang mengganti username sendiri tetap login.
-        if (strcasecmp($data['username'], $_SESSION['username']) === 0) {
+        if (strcasecmp($data['username'], $_SESSION['admin_website_username'] ?? '') === 0) {
+            $_SESSION['admin_website_username'] = $username;
+        }
+        if ($akun_sendiri) {
             $_SESSION['username'] = $username;
             $_SESSION['email'] = $email;
         }
@@ -70,6 +80,14 @@ include 'partials/app_atas.php';
                         <div class="mb-3">
                             <label for="ket" class="form-label">Jabatan di Dinas</label>
                             <input type="text" class="form-control" id="ket" name="ket" value="<?php echo htmlspecialchars($data['ket']); ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="level" class="form-label">Level</label>
+                            <select class="form-select" id="level" name="level"<?php echo $akun_sendiri ? ' disabled' : ''; ?>>
+                                <option value="2">Petugas</option>
+                                <option value="1"<?php echo $data['level'] == 1 ? ' selected' : ''; ?>>Admin</option>
+                            </select>
+                            <small class="text-muted"><?php echo $akun_sendiri ? 'Level akun sendiri tidak bisa diubah.' : 'Petugas mengelola data tamu dan laporan. Admin juga mengelola user dan isi website.'; ?></small>
                         </div>
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary">Simpan perubahan</button>

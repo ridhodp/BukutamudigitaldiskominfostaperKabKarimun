@@ -11,7 +11,7 @@
 ### Fitur:
 - ✅ Kelola data tamu & instansi
 - ✅ Data laporan (mingguan, bulanan, tahunan)
-- ✅ Kelola user admin buku tamu
+- ✅ Kelola user: tambah, edit, hapus, dan atur level (Admin atau Petugas)
 - ✅ Statistik tamu dan instansi
 
 ### Akses:
@@ -33,7 +33,8 @@ http://localhost/Bukutamudigitaldiskominfo/login.php
 - ✅ Kelola menu website (tambah, edit, hapus)
 - ✅ Atur urutan menu
 - ✅ Aktif/nonaktif menu
-- ✅ Statistik menu
+- ✅ Kelola logo, foto depan, dan teks beranda
+- ✅ Kelola profil, layanan, galeri, dan kontak
 
 ### Akses:
 ```

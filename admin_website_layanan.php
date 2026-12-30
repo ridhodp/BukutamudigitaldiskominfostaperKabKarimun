@@ -8,6 +8,16 @@ if (!isset($_SESSION['admin_website'])) {
 }
 
 include 'config/koneksi.php';
+include_once 'config/functions_konten.php';
+
+// Simpan judul & deskripsi bagian layanan
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['action'] ?? '') === 'update_section') {
+    simpan_konten($koneksi, 'layanan', 'judul_section', trim($_POST['judul_section'] ?? ''));
+    simpan_konten($koneksi, 'layanan', 'deskripsi_section', trim($_POST['deskripsi_section'] ?? ''));
+    header("Location: admin_website_layanan.php?success=section");
+    exit();
+}
+$konten = getKontenArray($koneksi, 'layanan');
 
 // Cek apakah tabel tb_layanan ada, jika belum buat tabel
 $table_exists = mysqli_query($koneksi, "SHOW TABLES LIKE 'tb_layanan'");
@@ -67,9 +77,9 @@ include 'partials/app_atas.php';
 
             <?php
             if (isset($_GET['success'])) {
-                $msg = $_GET['success'] == 'tambah' ? 'ditambahkan' : ($_GET['success'] == 'edit' ? 'diubah' : 'dihapus');
+                $msg = ['tambah' => 'Layanan berhasil ditambahkan!', 'edit' => 'Layanan berhasil diubah!', 'hapus' => 'Layanan berhasil dihapus!', 'section' => 'Judul dan deskripsi berhasil disimpan!'][(string) $_GET['success']] ?? 'Berhasil disimpan!';
                 echo '<div class="alert alert-success alert-dismissible fade show" role="alert">
-                        Layanan berhasil ' . $msg . '!
+                        ' . $msg . '
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                       </div>';
             }
@@ -80,6 +90,29 @@ include 'partials/app_atas.php';
                       </div>';
             }
             ?>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Judul & Deskripsi</h2>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <?php echo csrf_field(); ?>
+                        <input type="hidden" name="action" value="update_section">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="judul_section">Judul</label>
+                                <input type="text" class="form-control" id="judul_section" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Layanan Yang Diberikan'); ?>" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="deskripsi_section">Deskripsi</label>
+                                <input type="text" class="form-control" id="deskripsi_section" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Layanan yang kami berikan untuk masyarakat dan instansi berdasarkan bidang'); ?>">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </form>
+                </div>
+            </div>
 
             <div class="card">
                 <div class="card-header">
