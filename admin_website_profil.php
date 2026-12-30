@@ -81,11 +81,11 @@ include 'partials/app_atas.php';
                     <form method="POST">
                         <?php echo csrf_field(); ?>
                         <div class="mb-3">
-                            <label class="form-label">Judul Section</label>
+                            <label class="form-label">Judul</label>
                             <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Profil Dinas Komunikasi Informatika Statistik dan Persandian'); ?>">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Deskripsi Section</label>
+                            <label class="form-label">Deskripsi</label>
                             <textarea class="form-control" name="deskripsi_section" rows="2"><?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Dinas Komunikasi Informatika Statistik dan Persandian Kabupaten Karimun adalah instansi pemerintah yang bertugas dalam bidang komunikasi, informatika, statistik, dan persandian untuk mendukung pembangunan daerah.'); ?></textarea>
                         </div>
                         <div class="mb-3">

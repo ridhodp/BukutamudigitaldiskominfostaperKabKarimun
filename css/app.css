@@ -475,6 +475,73 @@ body {
     border-radius: 0 4px 4px 0;
 }
 
+.stats .stats-ket {
+    font-size: 13px;
+}
+
+.daftar {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.daftar li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--garis);
+}
+
+.daftar li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.daftar li:last-child {
+    padding-bottom: 0;
+}
+
+.daftar .meta {
+    white-space: nowrap;
+}
+
+.rincian {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 10px 12px;
+    margin: 0;
+}
+
+.rincian dt {
+    color: var(--teks-2);
+    font-weight: 400;
+}
+
+.rincian dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.foto-baris {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (min-width: 768px) {
+    .foto-baris {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.foto-baris img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
 .table-akhir {
     margin-bottom: 0;
 }

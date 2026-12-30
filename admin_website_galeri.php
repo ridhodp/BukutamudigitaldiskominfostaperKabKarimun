@@ -143,7 +143,7 @@ include 'partials/app_atas.php';
             <!-- Edit Judul Section -->
             <div class="card">
                 <div class="card-header">
-                    <h2>Judul & Deskripsi Section</h2>
+                    <h2>Judul & Deskripsi</h2>
                 </div>
                 <div class="card-body">
                     <form method="POST">
@@ -151,11 +151,11 @@ include 'partials/app_atas.php';
                         <input type="hidden" name="action" value="update_section">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Judul Section</label>
+                                <label class="form-label">Judul</label>
                                 <input type="text" class="form-control" name="judul_section" value="<?php echo htmlspecialchars($konten['judul_section'] ?? 'Galeri'); ?>">
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Deskripsi Section</label>
+                                <label class="form-label">Deskripsi</label>
                                 <input type="text" class="form-control" name="deskripsi_section" value="<?php echo htmlspecialchars($konten['deskripsi_section'] ?? 'Dokumentasi Kegiatan Diskominfostaper Kabupaten Karimun'); ?>">
                             </div>
                         </div>

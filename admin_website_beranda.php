@@ -92,14 +92,14 @@ include 'partials/app_atas.php';
 
             <?php if (isset($_GET['success'])): ?>
                 <div class="alert alert-success alert-dismissible fade show">
-                    <?php echo $_GET['success'] == 'logo' ? 'Logo berhasil diupdate!' : 'Konten beranda berhasil disimpan!'; ?>
+                    <?php echo $_GET['success'] == 'logo' ? 'Logo berhasil diperbarui!' : 'Konten beranda berhasil disimpan!'; ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             <?php endif; ?>
 
             <?php if (isset($_GET['error'])): ?>
                 <div class="alert alert-danger alert-dismissible fade show">
-                    Gagal mengupload logo. Pastikan file adalah gambar (jpg, png, gif, webp).
+                    Gagal mengunggah logo. Pastikan file adalah gambar (jpg, png, gif, webp).
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             <?php endif; ?>
@@ -120,7 +120,7 @@ include 'partials/app_atas.php';
                             </div>
                             <div class="col-md-9">
                                 <div class="mb-3">
-                                    <label class="form-label">Upload Logo Baru</label>
+                                    <label class="form-label">Unggah logo baru</label>
                                     <input type="file" class="form-control" name="logo" accept="image/*" required>
                                     <small class="text-muted">Format: JPG, PNG, GIF, WEBP. Rekomendasi ukuran: 200x200 pixel</small>
                                 </div>
@@ -134,7 +134,7 @@ include 'partials/app_atas.php';
             <!-- Card Konten Beranda -->
             <div class="card">
                 <div class="card-header">
-                    <h2>Edit Konten Beranda (Hero Section)</h2>
+                    <h2>Edit Konten Beranda</h2>
                 </div>
                 <div class="card-body">
                     <form method="POST">
@@ -153,7 +153,7 @@ include 'partials/app_atas.php';
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Tombol 1 - Text</label>
+                                <label class="form-label">Tombol 1 - Teks</label>
                                 <input type="text" class="form-control" name="tombol_1_text" value="<?php echo htmlspecialchars($konten['tombol_1_text'] ?? 'Lihat Layanan'); ?>">
                             </div>
                             <div class="col-md-6 mb-3">
@@ -163,7 +163,7 @@ include 'partials/app_atas.php';
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Tombol 2 - Text</label>
+                                <label class="form-label">Tombol 2 - Teks</label>
                                 <input type="text" class="form-control" name="tombol_2_text" value="<?php echo htmlspecialchars($konten['tombol_2_text'] ?? 'Hubungi Kami'); ?>">
                             </div>
                             <div class="col-md-6 mb-3">
