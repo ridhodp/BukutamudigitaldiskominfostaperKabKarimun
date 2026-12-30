@@ -61,7 +61,6 @@ include 'partials/app_atas.php';
                 <div>
                     <h1>Dashboard</h1>
                 </div>
-                <a href="tambah_tamu.php" class="btn btn-primary">Tambah tamu</a>
             </div>
 
             <div class="stats">
