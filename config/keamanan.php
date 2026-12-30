@@ -98,6 +98,46 @@ function simpan_password($koneksi, $username, $password)
     db_query($koneksi, 'UPDATE user SET paswd = ? WHERE username = ?', [password_hash($password, PASSWORD_DEFAULT), $username]);
 }
 
+const LOGIN_JEDA = 15 * 60; // detik
+const LOGIN_MAKS_AKUN = 5;  // percobaan gagal per username dari satu alamat IP
+const LOGIN_MAKS_IP = 30;   // percobaan gagal per alamat IP, untuk semua username
+
+/**
+ * Catat percobaan login, lalu kembalikan false bila batasnya sudah terlampaui.
+ * Dicatat sebelum password dicek supaya percobaan serentak ikut terhitung.
+ */
+function boleh_login($koneksi, $username)
+{
+    mysqli_query($koneksi, "CREATE TABLE IF NOT EXISTS `tb_login_gagal` (
+        `id` int(11) NOT NULL AUTO_INCREMENT,
+        `username` varchar(50) NOT NULL,
+        `ip` varchar(45) NOT NULL,
+        `waktu` int(11) NOT NULL,
+        PRIMARY KEY (`id`),
+        KEY `ip` (`ip`, `waktu`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+
+    $ip = $_SERVER['REMOTE_ADDR'];
+    $batas = time() - LOGIN_JEDA;
+    db_query($koneksi, 'DELETE FROM tb_login_gagal WHERE waktu <= ?', [$batas]);
+    db_query($koneksi, 'INSERT INTO tb_login_gagal (username, ip, waktu) VALUES (?, ?, ?)', [mb_substr($username, 0, 50), $ip, time()]);
+    $id = mysqli_insert_id($koneksi);
+
+    $jumlah = mysqli_fetch_assoc(db_query($koneksi, 'SELECT COUNT(*) AS ip, COALESCE(SUM(username = ?), 0) AS akun FROM tb_login_gagal WHERE ip = ?', [mb_substr($username, 0, 50), $ip]));
+    if ($jumlah['akun'] > LOGIN_MAKS_AKUN || $jumlah['ip'] > LOGIN_MAKS_IP) {
+        // Percobaan yang ditolak tidak dihitung, jadi jedanya tidak bertambah panjang.
+        db_query($koneksi, 'DELETE FROM tb_login_gagal WHERE id = ?', [$id]);
+        return false;
+    }
+    return true;
+}
+
+/** Login berhasil: hapus catatan gagal untuk akun ini. */
+function lupakan_gagal_login($koneksi, $username)
+{
+    db_query($koneksi, 'DELETE FROM tb_login_gagal WHERE username = ? AND ip = ?', [mb_substr($username, 0, 50), $_SERVER['REMOTE_ADDR']]);
+}
+
 /** Buat akun baru. Mengembalikan null bila berhasil, atau 'username', 'email' (sudah dipakai), 'gagal'. */
 function buat_user($koneksi, $username, $email, $nama, $password, $level, $ket)
 {

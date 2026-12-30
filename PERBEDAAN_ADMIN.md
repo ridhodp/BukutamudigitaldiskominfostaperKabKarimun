@@ -111,7 +111,11 @@ $_SESSION['admin_website_email']
    - Jika login di admin buku tamu, tidak bisa langsung akses admin website
    - Harus login terpisah di `admin_website_login.php`
 
-3. **Logout terpisah**
+3. **Akun dibuat oleh admin**
+   - Tidak ada pendaftaran mandiri. Tambah akun lewat menu User Admin
+   - Setelah 5 kali salah password, login akun itu ditahan 15 menit
+
+4. **Logout terpisah**
    - Logout dari admin buku tamu tidak mempengaruhi admin website
    - Logout dari admin website tidak mempengaruhi admin buku tamu
 
