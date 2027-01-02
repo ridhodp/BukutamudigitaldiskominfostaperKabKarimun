@@ -867,10 +867,6 @@ td.nowrap {
         font-size: 21px;
     }
 
-    .page-head > .btn {
-        width: 100%;
-    }
-
     .card {
         --bs-card-spacer-x: 16px;
         --bs-card-spacer-y: 16px;
