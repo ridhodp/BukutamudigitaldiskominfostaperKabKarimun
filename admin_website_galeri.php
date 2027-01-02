@@ -183,7 +183,7 @@ include 'partials/app_atas.php';
                                     <?php echo csrf_field(); ?>
                                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal" data-foto="<?php echo htmlspecialchars(json_encode($galeri)); ?>">Edit</button>
                                     <button type="submit" name="toggle" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-secondary"><?php echo $galeri['status'] == 'aktif' ? 'Sembunyikan' : 'Tampilkan'; ?></button>
-                                    <button type="submit" name="hapus" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Hapus gambar ini?')">Hapus</button>
+                                    <button type="submit" name="hapus" value="<?php echo $galeri['id']; ?>" class="btn btn-sm btn-outline-danger" title="Hapus" onclick="return confirm('Hapus gambar ini?')">Hapus</button>
                                 </form>
                             </div>
                         <?php endwhile; ?>

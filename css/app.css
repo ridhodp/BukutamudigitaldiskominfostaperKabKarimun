@@ -847,10 +847,6 @@ td.nowrap {
     .table-stack .row-actions {
         margin-top: 8px;
     }
-
-    .table-stack .row-actions .btn {
-        flex: 1;
-    }
 }
 
 /* HP */

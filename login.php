@@ -15,7 +15,7 @@ if (isset($_SESSION['username'])) {
     <title>Login - Buku Tamu Digital Diskominfo Kabupaten Karimun</title>
     <link rel="icon" href="img/diskominfotbk.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/app.css" rel="stylesheet">
+    <link href="css/app.css?v=<?= filemtime(__DIR__ . '/css/app.css') ?>" rel="stylesheet">
 </head>
 <body>
     <main class="auth">

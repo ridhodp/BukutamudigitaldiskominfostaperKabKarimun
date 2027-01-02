@@ -57,12 +57,12 @@ include 'partials/app_atas.php';
                                 <td data-label="Level"><?php echo $data['level'] == 1 ? 'Admin' : 'Petugas'; ?></td>
                                 <td>
                                     <div class="row-actions">
-                                        <a href="edit_user.php?id=<?php echo urlencode($data['username']); ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        <a href="edit_user.php?id=<?php echo urlencode($data['username']); ?>" class="btn btn-sm btn-outline-secondary" title="Edit" aria-label="Edit"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                         <?php if (strcasecmp($data['username'], $_SESSION['username']) !== 0): ?>
                                         <form method="POST" action="hapus_user.php" onsubmit="return confirm('Yakin hapus?')">
                                             <?php echo csrf_field(); ?>
                                             <input type="hidden" name="id" value="<?php echo htmlspecialchars($data['username']); ?>">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus"><i class="fas fa-trash" aria-hidden="true"></i></button>
                                         </form>
                                         <?php endif; ?>
                                     </div>

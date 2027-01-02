@@ -52,11 +52,11 @@ include 'partials/app_atas.php';
                                 <td class="nowrap" data-label="No HP/WA"><?php echo htmlspecialchars($data['alamat']); ?></td>
                                 <td>
                                     <div class="row-actions">
-                                        <a href="edit_tamu.php?id=<?php echo urlencode($data['id']); ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        <a href="edit_tamu.php?id=<?php echo urlencode($data['id']); ?>" class="btn btn-sm btn-outline-secondary" title="Edit" aria-label="Edit"><i class="fas fa-pen" aria-hidden="true"></i></a>
                                         <form method="POST" action="hapus_tamu.php" onsubmit="return confirm('Yakin hapus?')">
                                             <?php echo csrf_field(); ?>
                                             <input type="hidden" name="id" value="<?php echo htmlspecialchars($data['id']); ?>">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus" aria-label="Hapus"><i class="fas fa-trash" aria-hidden="true"></i></button>
                                         </form>
                                     </div>
                                 </td>
