@@ -41,7 +41,6 @@ include 'partials/app_atas.php';
                 <div>
                     <h1>Dashboard</h1>
                 </div>
-                <a href="profilweb.php" target="_blank" class="btn btn-primary">Lihat website</a>
             </div>
 
             <div class="stats">
