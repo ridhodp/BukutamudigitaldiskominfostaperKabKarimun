@@ -746,16 +746,19 @@ td.nowrap {
 .auth-box .logo-mark {
     width: 56px;
     height: 56px;
-    margin-bottom: 16px;
+    display: block;
+    margin: 0 auto 16px;
 }
 
 .auth-box h1 {
+    text-align: center;
     margin-bottom: 2px;
     font-size: 24px;
     font-weight: 600;
 }
 
 .auth-box .auth-sub {
+    text-align: center;
     margin-bottom: 24px;
     color: var(--teks-2);
 }
