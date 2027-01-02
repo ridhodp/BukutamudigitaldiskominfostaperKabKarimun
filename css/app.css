@@ -378,6 +378,12 @@ body {
     line-height: 1.2;
 }
 
+@media (max-width: 767.98px) {
+    .stats {
+        text-align: center;
+    }
+}
+
 /* Dashboard */
 .dash-grid {
     display: grid;
@@ -746,16 +752,19 @@ td.nowrap {
 .auth-box .logo-mark {
     width: 56px;
     height: 56px;
-    margin-bottom: 16px;
+    display: block;
+    margin: 0 auto 16px;
 }
 
 .auth-box h1 {
+    text-align: center;
     margin-bottom: 2px;
     font-size: 24px;
     font-weight: 600;
 }
 
 .auth-box .auth-sub {
+    text-align: center;
     margin-bottom: 24px;
     color: var(--teks-2);
 }
@@ -856,10 +865,6 @@ td.nowrap {
 
     .page-head h1 {
         font-size: 21px;
-    }
-
-    .page-head > .btn {
-        width: 100%;
     }
 
     .card {
