@@ -416,6 +416,27 @@ footer p {
         padding: 48px 0;
     }
 
+    /* Di HP semua tulisan rata tengah */
+    .hero-text,
+    section:not(.hero),
+    footer {
+        text-align: center;
+    }
+
+    .section-head {
+        margin-inline: auto;
+    }
+
+    .layanan-list h3,
+    footer .container {
+        justify-content: center;
+    }
+
+    .layanan-list ul {
+        padding: 0;
+        list-style: none;
+    }
+
     .fungsi,
     .layanan-list ul {
         columns: 1;
