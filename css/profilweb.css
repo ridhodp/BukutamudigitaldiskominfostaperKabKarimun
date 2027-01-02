@@ -210,7 +210,13 @@ section:not(.hero) {
 
 .section-head {
     max-width: 720px;
-    margin-bottom: 36px;
+    margin: 0 auto 36px;
+}
+
+/* Judul rata tengah, isinya tetap */
+.section-head,
+#profil h3 {
+    text-align: center;
 }
 
 .section-head h2 {
@@ -345,10 +351,10 @@ footer {
 
 footer .container {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px 32px;
+    gap: 12px;
+    text-align: center;
 }
 
 footer p {
@@ -418,17 +424,11 @@ footer p {
 
     /* Di HP semua tulisan rata tengah */
     .hero-text,
-    section:not(.hero),
-    footer {
+    section:not(.hero) {
         text-align: center;
     }
 
-    .section-head {
-        margin-inline: auto;
-    }
-
-    .layanan-list h3,
-    footer .container {
+    .layanan-list h3 {
         justify-content: center;
     }
 
