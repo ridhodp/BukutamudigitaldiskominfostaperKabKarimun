@@ -141,7 +141,6 @@ a {
 
 .hero-text {
     padding: 64px 0;
-    text-align: center;
 }
 
 .hero h1 {
@@ -169,7 +168,6 @@ a {
 .hero-buttons {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 12px;
     margin-top: 32px;
 }
@@ -419,6 +417,7 @@ footer p {
     }
 
     /* Di HP semua tulisan rata tengah */
+    .hero-text,
     section:not(.hero),
     footer {
         text-align: center;
